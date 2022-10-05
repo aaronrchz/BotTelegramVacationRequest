@@ -1,0 +1,51 @@
+Bienvenida_notreg= "Hola, mi nombre es Rebecca"+u'\U0001F471\U0000200D\U00002640\U0000FE0F'+" , Estoy para ayudarte, por favor para iniciar necesito saber tu número de telef" \
+             + "ono, haz clic en el botón *Enviar contacto* " + u'\U0001F469\U0000200D\U0001F4BB'
+Bienvenida = " , Estoy para ayudarte, que puedo hacer por ti?" + u'\U0001F64B\U0000200D\U00002640\U0000FE0F, esto es todo lo que puedo hacer actualmente, puedes'\
+            + " seleccionar una opción tocando las letras azules, escribir el comando abajo, usar los botones del teclado o utilizar el menú desplegable" \
+            + "\n/solicitarvacaciones -para solicitar vacaciones " + u'\U0001F3D6' \
+            + "\n/consulta_dias -para ver tus días disponibles " + u'\U0001F64B\U0000200D\U00002640\U0000FE0F' \
+            + "\n/solicitudpendiente -para revisar si tienes alguna solicitud pendiente de autorizacion"  + '\U0001F4DC'\
+            + "\n/adminsolicitudes -para autorizar o denegar solicitudes (solo para los gerentes) " + u'\U000026D4' + u'\U00002705'\
+            + "\n/comentario -para enviar algún comentario al creador" + u'\U0001F469\U0000200D\U0001F527'
+Bienvenida_alt = "Hola, mi nombre es Rebecca"+u'\U0001F471\U0000200D\U00002640\U0000FE0F'+" Asistente virtual de RH en GroberLeon "\
+                + u'\U0001F9F5'+ u'\U0001F9F6'+u'\U0001FAA2' + ", Estoy para ayudarte, No puedo identificar con quien hablo, vamos a conocernos..." \
+                + u'\U0001F575\U0000FE0F\U0000200D\U00002640\U0000FE0F' + " Escribe /start para comenzar " + u'\U0001F469\U0000200D\U0001F4BB'
+Placeholder = "Placeholder" + u'\U0001F916'
+Entendido = "Entendido! " + u'\U0001F44D'
+Reinicio = "Reinicio exitoso " + u'\U0001F92A'
+Reinicio_nn = "No hay nada que borrar" + u'\U0001F937\U0000200D\U00002640\U0000FE0F'
+Sol_inicio = "Perfecto!, vamos a empezar, primero dime ¿cúal seria la fecha inicial?" + u'\U0001F4C5'
+Sol_seg = "Bien, ¿ahora cual seria la fecha en la que te reincorporas?" + u'\U0001F3E2'
+Sol_ver = "Perfecto, ¿las fechas son correctas? si es asi, pre siona si, si no podemos empezar de nuevo" + u'\U0001F64B\U0000200D\U00002640\U0000FE0F'
+Sol_mot = "Muy bien!, por ultimo necesitamos un motivo, escribelo de manera clara, recuerda que este será el que lea el supervisor y/o gerente" + u'\U0001F469\U0000200D\U0001F4BC'
+Sol_end = "Todo listo, ahora solo queda esperar a que sean autorizadas, " + u'\U0001F60E'+"  ha sido un placer poder ayudarte!"
+Sol_dias_1 = "Excelente!, entonces este periodo representa: "
+Sol_dias_2 = " dias de vacaciones, ¿es esto correcto?"
+Sol_mot_c = "Todo listo, ¿quieres corregir algo en el motivo o ya pudeo proceder con el regristro?" + u'\U0000270D'
+Sol_pre_end = u'\U0001F4CC' + "Tu solicitud quedó de la siguiente manera : "
+usr_denied = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, no estas autorizado aun para usar estos " \
+                                                           "comandos, escribe /start para intentar indentificarte "
+Error_date = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siendo la fecha de fin no puede ser menos que la " \
+                                                           "de inicio, intentemos de nuevo"
+Sol_mot_toolong = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, escribiste mucho, trata de usar 542 " \
+                                                                "caracteres usanste: "
+Error_commnad = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, usaste este comando y no terminaste el " \
+                                                              "proceso, busca en los mensajes de arriba, si se te " \
+                                                              "solictó una respuesta con botones, solo selecciona " \
+                                                              "cancelar o continua desde ahi"
+Error_gen = u'\U0001F916' + "Error inesperado"
+Error_pending = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, parece que tienes una solicitud pendiente, " \
+                                                              "antes de levantar otra tienes que esperar a que te" \
+                                                              " autoricen o rechacen la anterior, puedes consultar tu" \
+                                                              " solicitud pendiente usando el comando " \
+                                                              "/solicitudpendiente"
+Sol_pending_1 = u'\U0001F481\U0000200D\U00002640\U0000FE0F' + "Encontré que tienes una solicitud pendiente! la cual es" \
+                                                             " la siguiente"
+Sol_pending_2 = "No podría decirte en cuanto tiempo tendría respuesta  " + u'\U0001F937\U0000200D\U00002640\U0000FE0F' + \
+                " pero te avisaré cunado tenga respuesta" + u'\U0001F469\U0000200D\U0001F4BB'
+Sol_pending_null = u'\U0001F469\U0000200D\U0001F4BB' + "No tienes solicitudes pendientes"
+Sol_Rquest_mot = u'\U0001F469\U0000200D\U0001F4BB' + "Puedes redactar un motivo para tu solicitud, ¿quieres incluir " \
+                                                     "alguno?"
+Sol_c_before_approval = u'\U0001F469\U0000200D\U0001F4BB' + "Tu solicitud ha sido cancelada antes de ser aprovada"
+# Sol_c_after_approval =
+
