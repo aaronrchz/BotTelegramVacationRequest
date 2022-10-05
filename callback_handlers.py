@@ -120,14 +120,10 @@ def confirmacion_fechas(call: types.CallbackQuery):
         fecha_fin = datetime.date(int(data_holder[2][0:4]), int(data_holder[2][5:7]), int(data_holder[2][8:10]))
 
         if fecha_inicio < fecha_fin:
-            confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
-            b_si = types.InlineKeyboardButton("Si!", callback_data="si_d")
-            b_no = types.InlineKeyboardButton("No :(", callback_data="no_d")
-            b_cancel = types.InlineKeyboardButton("Cambie de opinion, se cancela todo!!", callback_data="p_cancel")
-            confirmar_markup.add(b_si, b_no, b_cancel)
-            delta = np.busday_count(fecha_inicio, fecha_fin)
-            tf.temp_data_writer(str(call.from_user.id), str(delta), DATA_DIVIDER)
-            bot.send_message(call.from_user.id, Sol_dias_1 + str(delta) + Sol_dias_2, reply_markup=confirmar_markup)
+            bot.send_chat_action(call.from_user.id, "typing")
+            rplymrkup = types.ForceReply()
+            msg = bot.send_message(call.from_user.id, Sol_dias_pre, reply_markup=rplymrkup)
+            bot.register_next_step_handler(msg, reg_dias)
         else:
             msg = bot.send_message(call.from_user.id, Error_date)
             tf.temp_file_finish(str(call.from_user.id))
@@ -177,9 +173,12 @@ def negacion_dias(call: types.CallbackQuery):
     try:
         bot.send_chat_action(call.from_user.id, "typing")
         bot.delete_message(call.from_user.id, call.message.id)
-        msg = bot.send_message(call.from_user.id, "Bien empecemos de nuevo")
-        tf.temp_file_finish(str(call.from_user.id))
-        solicitarvacaciones_cmd(msg)
+        bot.send_message(call.from_user.id, "Bien entonces de nuevo")
+        tf.temp_last_data_eraser(str(call.from_user.id), DATA_DIVIDER)
+        bot.send_chat_action(call.from_user.id, "typing")
+        rplymrkup = types.ForceReply()
+        msg = bot.send_message(call.from_user.id, Sol_dias_pre, reply_markup=rplymrkup)
+        bot.register_next_step_handler(msg, reg_dias)
     except Exception as e16:
         bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
         bot.send_message(CHAT_LOGGER, "Error Generado en " + str(negacion_dias.__name__) + " " + str(e16) +
@@ -298,3 +297,4 @@ def cancelar_sol(call: types.CallbackQuery):
     bot.delete_message(call.from_user.id, call.message.id)
     bot.send_message(call.from_user.id, Entendido, reply_markup=keyboard1)
     bot.send_sticker(call.from_user.id, st.s_ok)
+    

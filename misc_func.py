@@ -7,6 +7,30 @@ import temp_file_handler as tf
 import stickers as st
 
 
+def reg_dias(message):
+    try:
+        if message.text.isdigit():
+            confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
+            b_si = types.InlineKeyboardButton("Si!", callback_data="si_d")
+            b_no = types.InlineKeyboardButton("No :(", callback_data="no_d")
+            b_cancel = types.InlineKeyboardButton("Cambie de opinion, se cancela todo!!", callback_data="p_cancel")
+            confirmar_markup.add(b_si, b_no, b_cancel)
+            tf.temp_data_writer(str(message.from_user.id), str(message.text), DATA_DIVIDER)
+            bot.send_message(message.chat.id, Sol_dias_1 + str(message.text) + Sol_dias_2, reply_markup=confirmar_markup
+                             )
+        else:
+            rplymrkup = types.ForceReply()
+            msg = bot.send_message(message.chat.id, Error_sol_dias, reply_markup=rplymrkup
+                                   )
+            bot.register_next_step_handler(msg, reg_dias)
+
+    except Exception as err:
+        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(reg_dias.__name__) + " " + str(err) +
+                         "Para usuario ")
+        print(err)
+
+
 def check_pending(id_usr):
     try:
         conn7 = pyodbc.connect(FULL_CONNECTION_STR)
