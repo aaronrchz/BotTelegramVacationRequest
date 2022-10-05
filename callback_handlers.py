@@ -1,0 +1,300 @@
+from message_handlers import *
+from telebot import types
+import pyodbc
+import datetime
+import numpy as np
+import temp_file_handler as tf
+import stickers as st
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith(calendar_1_callback.prefix))
+def callback_inline(call: types.CallbackQuery):
+    try:
+        bot.send_chat_action(call.from_user.id, "typing")
+        now = datetime.datetime.now()
+        # At this point, we are sure that this calendar is ours. So we cut the line by the separator of our calendar
+        name, action, year, month, day = call.data.split(calendar_1_callback.sep)
+        # Processing the calendar. Get either the date or None if the buttons are of a different type
+        date = calendar.calendar_query_handler(
+            bot=bot, call=call, name=name, action=action, year=year, month=month, day=day
+        )
+
+        if action == "DAY":
+            bot.send_message(
+                chat_id=call.from_user.id,
+                text=f"Has elegido {date.strftime('%d-%m-%Y')}",
+            )
+            # data_holder.insert(1, date.strftime('%Y-%m-%d'))
+            tf.temp_data_writer(str(call.from_user.id), date.strftime('%Y-%m-%d'), DATA_DIVIDER)
+            bot.send_message(call.from_user.id, Sol_seg)
+            bot.send_message(
+                call.from_user.id,
+                "Elige una Fecha",
+                reply_markup=calendar.create_calendar(
+                    name=calendar_2_callback.prefix,
+                    year=now.year,
+                    month=now.month,  # Specify the NAME of your calendar
+                ),
+            )
+            # print(f"{calendar_1_callback}: Day: {date.strftime('%d.%m.%Y')}")
+        elif action == "CANCEL":
+            # data_holder.clear()
+            tf.temp_file_finish(str(call.from_user.id))
+            bot.send_message(
+                chat_id=call.from_user.id,
+                text="Proceso Cancelado",
+                reply_markup=keyboard1
+            )
+            # print(f"{calendar_1_callback}: Cancellation")
+    except Exception as e10:
+        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(callback_inline.__name__) + " " + str(e10) +
+                         "Para usuario ")
+        print(e10)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith(calendar_2_callback.prefix))
+def callback_inline(call: types.CallbackQuery):
+    try:
+        bot.send_chat_action(call.from_user.id, "typing")
+        # At this point, we are sure that this calendar is ours. So we cut the line by the separator of our calendar
+        name, action, year, month, day = call.data.split(calendar_2_callback.sep)
+        # Processing the calendar. Get either the date or None if the buttons are of a different type
+        date = calendar.calendar_query_handler(
+            bot=bot, call=call, name=name, action=action, year=year, month=month, day=day
+        )
+
+        if action == "DAY":
+            bot.send_message(
+                chat_id=call.from_user.id,
+                text=f"Has elegido {date.strftime('%d-%m-%Y')}",
+            )
+            # data_holder.insert(2, date.strftime('%Y-%m-%d'))
+            tf.temp_data_writer(str(call.from_user.id), date.strftime('%Y-%m-%d'), DATA_DIVIDER)
+            # print(f"{calendar_1_callback}: Day: {date.strftime('%d.%m.%Y')}")
+            # print(data_holder[0] + ',' + data_holder[1] + ',' + data_holder[2])
+            confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
+            b_si = types.InlineKeyboardButton("Si!", callback_data="si_f")
+            b_no = types.InlineKeyboardButton("No :(", callback_data="no_f")
+            b_cancel = types.InlineKeyboardButton("Cambie de opinion, se cancela todo!!", callback_data="p_cancel")
+            confirmar_markup.add(b_si, b_no, b_cancel)
+            bot.send_message(call.from_user.id, Sol_ver, reply_markup=confirmar_markup)
+        elif action == "CANCEL":
+            # data_holder.clear()
+            tf.temp_file_finish(str(call.from_user.id))
+            bot.send_message(
+                chat_id=call.from_user.id,
+                text="Proceso Cancelado",
+                reply_markup=keyboard1
+            )
+            # print(f"{calendar_1_callback}: Cancellation")
+
+        # d1_y = data_holder[1][0:4]
+        # d1_m = data_holder[1][5:7]
+        # d1_d = data_holder[1][8:10]
+        # d2_y = data_holder[2][0:4]
+        # d2_m = data_holder[2][5:7]
+        # d2_d = data_holder[2][8:10]
+        #
+        # print(d1_y)
+        # print(d1_m)
+        # print(d1_d)
+        # print(d2_y)
+        # print(d2_m)
+        # print(d2_d)
+    except Exception as e11:
+        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(callback_inline.__name__) + " " + str(e11) +
+                         "Para usuario ")
+        print(e11)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("si_f"))
+def confirmacion_fechas(call: types.CallbackQuery):
+    try:
+        bot.send_chat_action(call.from_user.id, "typing")
+        bot.delete_message(call.from_user.id, call.message.id)
+        bot.send_message(call.from_user.id, "Seleccionó si")
+        data_holder = tf.temp_data_get(str(call.from_user.id))
+        fecha_inicio = datetime.date(int(data_holder[1][0:4]), int(data_holder[1][5:7]), int(data_holder[1][8:10]))
+        fecha_fin = datetime.date(int(data_holder[2][0:4]), int(data_holder[2][5:7]), int(data_holder[2][8:10]))
+
+        if fecha_inicio < fecha_fin:
+            confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
+            b_si = types.InlineKeyboardButton("Si!", callback_data="si_d")
+            b_no = types.InlineKeyboardButton("No :(", callback_data="no_d")
+            b_cancel = types.InlineKeyboardButton("Cambie de opinion, se cancela todo!!", callback_data="p_cancel")
+            confirmar_markup.add(b_si, b_no, b_cancel)
+            delta = np.busday_count(fecha_inicio, fecha_fin)
+            tf.temp_data_writer(str(call.from_user.id), str(delta), DATA_DIVIDER)
+            bot.send_message(call.from_user.id, Sol_dias_1 + str(delta) + Sol_dias_2, reply_markup=confirmar_markup)
+        else:
+            msg = bot.send_message(call.from_user.id, Error_date)
+            tf.temp_file_finish(str(call.from_user.id))
+            solicitarvacaciones_cmd(msg)
+    except Exception as e12:
+        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(confirmacion_fechas.__name__) + " " + str(e12) +
+                         "Para usuario ")
+        print(e12)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("no_f"))
+def negacion_fechas(call: types.CallbackQuery):
+    try:
+        bot.send_chat_action(call.from_user.id, "typing")
+        bot.delete_message(call.from_user.id, call.message.id)
+        tf.temp_file_finish(str(call.from_user.id))
+        msg = bot.send_message(call.from_user.id, "Bien empecemos de nuevo")
+        solicitarvacaciones_cmd(msg)
+    except Exception as e13:
+        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(negacion_fechas.__name__) + " " + str(e13) +
+                         "Para usuario ")
+        print(e13)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("si_d"))
+def confirmacion_dias(call: types.CallbackQuery):
+    try:
+        bot.send_chat_action(call.from_user.id, "typing")
+        bot.delete_message(call.from_user.id, call.message.id)
+        confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
+        b_si = types.InlineKeyboardButton("Claro", callback_data="si_pm")
+        b_no = types.InlineKeyboardButton("No es necesario", callback_data="no_pm")
+        b_cancel = types.InlineKeyboardButton("Cambie de opinion, se cancela todo!!", callback_data="p_cancel")
+        confirmar_markup.add(b_si, b_no, b_cancel)
+        bot.send_message(call.from_user.id, Sol_Rquest_mot, reply_markup=confirmar_markup)
+    except Exception as e15:
+        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(confirmacion_dias.__name__) + " " + str(e15) +
+                         "Para usuario ")
+        print(e15)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("no_d"))
+def negacion_dias(call: types.CallbackQuery):
+    try:
+        bot.send_chat_action(call.from_user.id, "typing")
+        bot.delete_message(call.from_user.id, call.message.id)
+        msg = bot.send_message(call.from_user.id, "Bien empecemos de nuevo")
+        tf.temp_file_finish(str(call.from_user.id))
+        solicitarvacaciones_cmd(msg)
+    except Exception as e16:
+        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(negacion_dias.__name__) + " " + str(e16) +
+                         "Para usuario ")
+        print(e16)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("si_pm"))
+def pre_conf_motivo_af(call: types.CallbackQuery):
+    try:
+        bot.send_chat_action(call.from_user.id, "typing")
+        rplymrkup = types.ForceReply()
+        msg = bot.send_message(call.from_user.id, Sol_mot, reply_markup=rplymrkup)
+        bot.register_next_step_handler(msg, motivo_reg)
+    except Exception as e21:
+        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(pre_conf_motivo_af.__name__) + " " + str(e21) +
+                         "Para usuario ")
+        print(e21)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("no_pm"))
+def pre_conf_motivo(call: types.CallbackQuery):
+    try:
+        tf.temp_data_writer(str(call.from_user.id), "Ninguno", DATA_CONTAINER_END)
+        bot.send_chat_action(call.from_user.id, "typing")
+        bot.delete_message(call.from_user.id, call.message.id)
+        bot.send_message(call.from_user.id, "Sin motivo, entendido")
+        data_holder = tf.temp_data_get(call.from_user.id)
+        bot.send_message(call.from_user.id, Sol_pre_end + "\nFecha de inicio: " + data_holder[1]
+                         + "\nFecha de reincorporación: " + data_holder[2] + "\nRepresentando : " + data_holder[3] +
+                         " días de vacaciones\n Por el motivo: " + data_holder[4])
+        reg_solicitud(call.from_user.id)
+    except Exception as e18:
+        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(pre_conf_motivo.__name__) + " " + str(e18) +
+                         "Para usuario ")
+        print(e18)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("si_m"))
+def confirmacion_motivo(call: types.CallbackQuery):
+    try:
+        bot.send_chat_action(call.from_user.id, "typing")
+        bot.delete_message(call.from_user.id, call.message.id)
+        bot.send_message(call.from_user.id, "Seleccionó si")
+        data_holder = tf.temp_data_get(call.from_user.id)
+        bot.send_message(call.from_user.id, Sol_pre_end + "\nFecha de inicio: " + data_holder[1]
+                         + "\nFecha de reincorporación: " + data_holder[2] + "\nRepresentando : " + data_holder[3] +
+                         " días de vacaciones\n Por el motivo: " + data_holder[4])
+        reg_solicitud(call.from_user.id)
+    except Exception as e17:
+        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(confirmacion_motivo.__name__) + " " + str(e17) +
+                         "Para usuario ")
+        print(e17)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("no_m"))
+def negacion_motivo(call: types.CallbackQuery):
+    try:
+        bot.send_chat_action(call.from_user.id, "typing")
+        bot.delete_message(call.from_user.id, call.message.id)
+        rplymrkup1 = types.ForceReply()
+        tf.temp_last_data_eraser(str(call.from_user.id), DATA_DIVIDER)
+        msg = bot.send_message(call.from_user.id, "vale entonces escribe de nuevo el motivo", reply_markup=rplymrkup1)
+        bot.register_next_step_handler(msg, motivo_reg)
+    except Exception as e17:
+        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(negacion_motivo.__name__) + " " + str(e17) +
+                         "Para usuario ")
+        print(e17)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("p_cancel"))
+def proceso_cancelado(call: types.CallbackQuery):
+    try:
+        bot.send_chat_action(call.from_user.id, "typing")
+        bot.delete_message(call.from_user.id, call.message.id)
+        tf.temp_file_finish(str(call.from_user.id))
+        msg = bot.send_message(call.from_user.id, "Proceso Cancelado", reply_markup=keyboard1)
+        text_received(msg)
+    except Exception as e18:
+        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(proceso_cancelado.__name__) + " " + str(e18) +
+                         "Para usuario ")
+        print(e18)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("si_spc"))
+def cancelar_sol(call: types.CallbackQuery):
+    try:
+        bot.delete_message(call.from_user.id, call.message.id)
+        bot.send_chat_action(call.from_user.id, "typing")
+        if check_user(str(call.from_user.id)):
+            conn8 = pyodbc.connect(FULL_CONNECTION_STR)
+            cursor8 = conn8.cursor()
+            query7 = "UPDATE  [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] SET Status = 'X' WHERE id_solicitud like'" \
+                     + str(call.from_user.id) + "%' AND Status = 'P';"
+            cursor8.execute(query7)
+            cursor8.commit()
+            # print(row8)
+            cursor8.close()
+            conn8.close()
+            bot.send_message(call.from_user.id, Sol_c_before_approval, reply_markup=keyboard1)
+    except Exception as err:
+        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(cancelar_sol.__name__) + " " + str(err) +
+                         " Para usuario ")
+        print(err)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("no_spc"))
+def cancelar_sol(call: types.CallbackQuery):
+    bot.send_chat_action(call.from_user.id, "typing")
+    bot.delete_message(call.from_user.id, call.message.id)
+    bot.send_message(call.from_user.id, Entendido, reply_markup=keyboard1)
+    bot.send_sticker(call.from_user.id, st.s_ok)

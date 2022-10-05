@@ -1,0 +1,152 @@
+from Flavour_Text import *
+from bot_setup import *
+from telebot import types
+import pyodbc
+import datetime
+import temp_file_handler as tf
+import stickers as st
+
+
+def check_pending(id_usr):
+    try:
+        conn7 = pyodbc.connect(FULL_CONNECTION_STR)
+        cursor7 = conn7.cursor()
+        query7 = "SELECT id_solicitud FROM [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] WHERE id_solicitud like'"\
+                 + str(id_usr) + "%' AND Status = 'P';"
+        cursor7.execute(query7)
+        row7 = cursor7.fetchone()
+        cursor7.close()
+        conn7.close()
+        if row7:
+            return True
+        else:
+            return False
+    except Exception as e19:
+        bot.send_message(id_usr, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(check_pending.__name__) + " " + str(e19) +
+                         "Para usuario ")
+        print(e19)
+
+
+def reg_solicitud(id_usr):
+    try:
+        bot.send_chat_action(id_usr, "typing")
+        now = datetime.datetime.now()
+        data_container = tf.temp_data_get(str(id_usr))
+        id_sol = str(id_usr) + str(now.year)+str(now.month)+str(now.day)+str(now.hour)+str(now.minute)+str(now.second)
+        conn1 = pyodbc.connect(FULL_CONNECTION_STR)
+        cursor1 = conn1.cursor()
+        # time.sleep(1)
+        query1 = "SELECT id_empleado FROM [GLSYS_WatchDog].dbo.[GLSYS_Empleados_telegram] WHERE Telegram_chat_id = " \
+            "'" + str(id_usr) + "';"
+        cursor1.execute(query1)
+        emp_id = cursor1.fetchone()
+        query1 = "INSERT INTO [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] VALUES('" + id_sol + "', " \
+                 + str(emp_id.id_empleado) + "" \
+            ", cast (SYSDATETIME() AS DATE), '" + str(data_container[1]) + "','" + str(data_container[2]) + "'," + \
+                 str(data_container[3]) + ", '" + data_container[4] + "', 'P' );"
+        print(query1)
+        cursor1.execute(query1)
+        cursor1.commit()
+        cursor1.close()
+        conn1.close()
+        tf.temp_file_finish(str(id_usr))
+        bot.send_sticker(id_usr, st.s_smile)
+        bot.send_message(id_usr, Sol_end, reply_markup=keyboard1)
+    except Exception as e0:
+        bot.send_message(id_usr, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(reg_solicitud.__name__) + " " + str(e0) +
+                         "Para usuario ")
+        print(e0)
+
+
+def check_user(uuid):
+    try:
+        if uuid in reg_users:
+            return True
+        else:
+            return False
+    except Exception as e1:
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(check_user.__name__) + " " + str(e1) + "Para usuario ")
+        print(e1)
+        return False
+
+
+def motivo_reg(message):
+    #    data_holder.insert(3, message.text
+    try:
+        if len(str(message.text)) < 543:
+            tf.temp_data_writer(str(message.chat.id), str(message.text), DATA_CONTAINER_END)
+            confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
+            b_si = types.InlineKeyboardButton("Todo es correcto :)", callback_data="si_m")
+            b_no = types.InlineKeyboardButton("Espera! quiero cambiar algo :P", callback_data="no_m")
+            b_cancel = types.InlineKeyboardButton("Cambie de opinion, se cancela todo!!", callback_data="p_cancel")
+            confirmar_markup.add(b_si, b_no, b_cancel)
+            bot.send_message(message.chat.id, Sol_mot_c, reply_markup=confirmar_markup)
+        else:
+            confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
+            b_si = types.InlineKeyboardButton("Entendido!", callback_data="si_d")
+            b_cancel = types.InlineKeyboardButton("Cambie de opinion, se cancela todo!!", callback_data="p_cancel")
+            confirmar_markup.add(b_si, b_cancel)
+            bot.send_message(message.chat.id, Sol_mot_toolong + str(len(str(message.text))),
+                             reply_markup=confirmar_markup)
+    except Exception as e2:
+        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(motivo_reg.__name__) + " " + str(e2) + "Para usuario ")
+        print(e2)
+
+
+def sqlquery(query2):
+    conn2 = pyodbc.connect(FULL_CONNECTION_STR)
+    cursor2 = conn2.cursor()
+    # time.sleep(1)
+    cursor2.execute(query2)
+    cursor2.commit()
+    cursor2.close()
+    conn2.close()
+
+
+def reg_contact(message):
+    try:
+        raw_pnumber = message.contact.phone_number
+        print(raw_pnumber)
+        raw_pnumber = raw_pnumber.strip('+')
+        number_container = raw_pnumber.split('52')
+        number = number_container[1]
+        query2 = "SELECT id_empleado, Nombres, Teléfono, Activo,Telegram_chat_id, Telegram_user_id FROM" \
+            " [GLSYS_WatchDog].dbo.[GLSYS_Empleados_telegram] WHERE Teléfono = '" \
+                 + number + "';"
+        conn2 = pyodbc.connect(FULL_CONNECTION_STR)
+        cursor2 = conn2.cursor()
+        # time.sleep(1)
+        cursor2.execute(query2)
+        row1 = cursor2.fetchone()
+        if row1:
+            bot.send_sticker(message.chat.id, st.s_hi)
+            bot.send_message(message.chat.id, "Hola " + row1.Nombres + u'\U0001F64B\U0000200D\U00002640\U0000FE0F' +
+                             " bienvenido de nuevo", reply_markup=markup)
+            if row1.Telegram_user_id is None or row1.Telegram_chat_id is None:
+                query2 = "Update [GLSYS_WatchDog].dbo.[GLSYS_Empleados_telegram] SET Telegram_chat_id = '" \
+                         + str(message.chat.id) + "', Telegram_user_id='" + str(message.contact.user_id) + \
+                        "' WHERE Teléfono = '" + number + "';"
+                # print(query)
+                cursor2.execute(query2)
+                bot.send_message(message.chat.id, "Lo siento, me faltaban algunos datos tuyos, pero todo está "
+                                                  "resuelto ahora " + u'\U0001F481\U0000200D\U00002640\U0000FE0F',
+                                 reply_markup=keyboard1)
+                bot.send_sticker(message.chat.id, st.s_hi)
+                reg_users.append(message.chat.id)
+        else:
+            bot.send_sticker(message.chat.id, st.s_wtf)
+            bot.send_message(message.chat.id, "Lo siento, no te reconozco " +
+                             u'\U0001F937\U0000200D\U00002640\U0000FE0F' +
+                             " Puedes contactar a recursos humanos para que te ayuden " +
+                             u'\U0001F44B', reply_markup=markup)
+        cursor2.commit()
+        cursor2.close()
+        conn2.close()
+    except Exception as e3:
+        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(reg_contact.__name__) + " " + str(e3) +
+                         "Para usuario ")
+        print(e3)

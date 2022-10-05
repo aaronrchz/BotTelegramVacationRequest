@@ -1,7 +1,7 @@
 Bienvenida_notreg= "Hola, mi nombre es Rebecca"+u'\U0001F471\U0000200D\U00002640\U0000FE0F'+" , Estoy para ayudarte, por favor para iniciar necesito saber tu número de telef" \
              + "ono, haz clic en el botón *Enviar contacto* " + u'\U0001F469\U0000200D\U0001F4BB'
 Bienvenida = " , Estoy para ayudarte, que puedo hacer por ti?" + u'\U0001F64B\U0000200D\U00002640\U0000FE0F, esto es todo lo que puedo hacer actualmente, puedes'\
-            + " seleccionar una opción tocando las letras azules, escribir el comando abajo, usar los botones del teclado o utilizar el menú desplegable" \
+            + " seleccionar una opción tocando las letras resaltadas de color, escribir el comando abajo, usar los botones del teclado o utilizar el menú desplegable" \
             + "\n/solicitarvacaciones -para solicitar vacaciones " + u'\U0001F3D6' \
             + "\n/consulta_dias -para ver tus días disponibles " + u'\U0001F64B\U0000200D\U00002640\U0000FE0F' \
             + "\n/solicitudpendiente -para revisar si tienes alguna solicitud pendiente de autorizacion"  + '\U0001F4DC'\
@@ -29,7 +29,7 @@ Error_date = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siendo la fecha d
                                                            "de inicio, intentemos de nuevo"
 Sol_mot_toolong = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, escribiste mucho, trata de usar 542 " \
                                                                 "caracteres usanste: "
-Error_commnad = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, usaste este comando y no terminaste el " \
+Error_command = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, usaste este comando y no terminaste el " \
                                                               "proceso, busca en los mensajes de arriba, si se te " \
                                                               "solictó una respuesta con botones, solo selecciona " \
                                                               "cancelar o continua desde ahi"

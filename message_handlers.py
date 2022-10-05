@@ -1,0 +1,260 @@
+from misc_func import *
+from bot_setup import *
+from telebot import types
+import pyodbc
+import datetime
+import temp_file_handler as tf
+import stickers as st
+
+
+@bot.message_handler(commands=["start"])
+def cmd_start(message):
+    try:
+        query3 = "SELECT Telegram_chat_id, Nombres FROM [GLSYS_WatchDog].dbo.[GLSYS_Empleados_telegram] WHERE " \
+                "Telegram_chat_id = '" + str(message.chat.id) + "';"
+        conn3 = pyodbc.connect(FULL_CONNECTION_STR)
+        cursor3 = conn3.cursor()
+        # time.sleep(1)
+        cursor3.execute(query3)
+        row2 = cursor3.fetchone()
+        if row2:
+            bot.send_chat_action(message.chat.id, "typing")
+            bot.send_sticker(message.chat.id, st.s_hi)
+            bot.send_message(message.chat.id, "Hola de nuevo " + row2.Nombres + Bienvenida, reply_markup=keyboard1)
+        else:
+            bot.send_chat_action(message.chat.id, "typing")
+            keyboard = types.ReplyKeyboardMarkup(row_width=1, resize_keyboard=True)
+            button_phone = types.KeyboardButton(text="Enviar Contacto", request_contact=True)
+            keyboard.add(button_phone)  # Add this button
+            bot.send_sticker(message.chat.id, st.s_hi)
+            bot.send_message(message.chat.id, Bienvenida_notreg, reply_markup=keyboard, parse_mode="html")
+    except Exception as e4:
+        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(cmd_start.__name__) + " " + str(e4) + "Para usuario ")
+        print(e4)
+
+
+@bot.message_handler(commands=["reinicio"])
+def cmd_reinicio(message):
+    try:
+        if check_user(str(message.chat.id)):
+            if tf.temp_file_exist(str(message.chat.id)):
+                tf.temp_file_finish(str(message.chat.id))
+                bot.send_message(message.chat.id, Reinicio, reply_markup=keyboard1)
+            else:
+                bot.send_message(message.chat.id, Reinicio_nn, reply_markup=keyboard1)
+        else:
+            bot.send_sticker(message.chat.id, st.s_nope)
+            bot.send_message(message.chat.id, Error_pending, reply_markup=keyboard1)
+    except Exception as err:
+        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(cmd_reinicio.__name__) + " " + str(err) +
+                         " Para usuario ")
+        print(err)
+
+
+""""" Con filtro para una solicitud por usario
+@bot.message_handler(commands=["solicitarvacaciones"])
+def solicitarvacaciones_cmd(message):
+    try:
+        if check_user(str(message.chat.id)):
+            if not check_pending(str(message.chat.id)):
+                if not tf.temp_file_exist(str(message.chat.id)):
+                    bot.send_chat_action(message.chat.id, "typing")
+                    bot.send_message(message.chat.id, Sol_inicio, reply_markup=markup)
+                    # data_holder.insert(0, str(message.chat.id))
+                    tf.temp_data_setup(str(message.chat.id))
+                    now = datetime.datetime.now()  # Get the current date
+                    bot.send_message(
+                        message.chat.id,
+                        "Elige una Fecha",
+                        reply_markup=calendar.create_calendar(
+                            name=calendar_1_callback.prefix,
+                            year=now.year,
+                            month=now.month,  # Specify the NAME of your calendar
+                        ),
+                    )
+                else:
+                    bot.send_chat_action(message.chat.id, "typing")
+                    bot.send_message(message.chat.id, Error_commnad)
+            else:
+                bot.send_sticker(message.chat.id, st.s_nope)
+                bot.send_message(message.chat.id, Error_pending, reply_markup=keyboard1)
+        else:
+            bot.send_message(message.chat.id, usr_denied)
+    except Exception as e4:
+        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(solicitarvacaciones_cmd.__name__) + " " + str(e4) +
+                         "Para usuario ")
+        print(e4)
+"""
+
+
+@bot.message_handler(commands=["solicitarvacaciones"])
+def solicitarvacaciones_cmd(message):
+    try:
+        if check_user(str(message.chat.id)):
+            if not check_pending(str(message.chat.id)):
+                if not tf.temp_file_exist(str(message.chat.id)):
+                    bot.send_chat_action(message.chat.id, "typing")
+                    bot.send_message(message.chat.id, Sol_inicio, reply_markup=markup)
+                    # data_holder.insert(0, str(message.chat.id))
+                    tf.temp_data_setup(str(message.chat.id))
+                    now = datetime.datetime.now()  # Get the current date
+                    bot.send_message(
+                        message.chat.id,
+                        "Elige una Fecha",
+                        reply_markup=calendar.create_calendar(
+                            name=calendar_1_callback.prefix,
+                            year=now.year,
+                            month=now.month,  # Specify the NAME of your calendar
+                        ),
+                    )
+                else:
+                    bot.send_chat_action(message.chat.id, "typing")
+                    bot.send_message(message.chat.id, Error_command)
+            else:
+                bot.send_sticker(message.chat.id, st.s_nope)
+                bot.send_message(message.chat.id, Error_pending, reply_markup=keyboard1)
+        else:
+            bot.send_message(message.chat.id, usr_denied)
+    except Exception as e4:
+        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(solicitarvacaciones_cmd.__name__) + " " + str(e4) +
+                         "Para usuario ")
+        print(e4)
+
+
+@bot.message_handler(commands=["consulta_dias"])
+def consulta_dias_cmd(message):
+    try:
+        if check_user(str(message.chat.id)):
+            bot.send_message(message.chat.id, Placeholder)
+        else:
+            bot.send_sticker(message.chat.id, st.s_nope)
+            bot.send_message(message.chat.id, usr_denied)
+    except Exception as e5:
+        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(consulta_dias_cmd.__name__) + " " + str(e5) +
+                         "Para usuario ")
+        print(e5)
+
+
+@bot.message_handler(commands=["solicitudpendiente"])
+def solicitudpendiente_cmd(message):
+    try:
+        if check_user(str(message.chat.id)):
+            conn8 = pyodbc.connect(FULL_CONNECTION_STR)
+            cursor8 = conn8.cursor()
+            query7 = "SELECT id_solicitud, Fecha_solicitud, Fecha_inicio, Fecha_fin, Num_dias, Motivo FROM" \
+                     " [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] WHERE id_solicitud like'" \
+                     + str(message.chat.id) + "%' AND Status = 'P';"
+            cursor8.execute(query7)
+            row8 = cursor8.fetchone()
+            # print(row8)
+            cursor8.close()
+            conn8.close()
+            if row8:
+                bot.send_chat_action(message.chat.id, "typing")
+                bot.send_message(message.chat.id, Sol_pending_1 + "\nFecha de Solicitud: " + str(row8.Fecha_solicitud) +
+                                 "\nFecha de inicio: " + str(row8.Fecha_inicio) + "\nFecha de reincoporación: " +
+                                 str(row8.Fecha_fin) + "\nTotal de días: " + str(row8.Num_dias) + "\nPor el motivo: " +
+                                 str(row8.Motivo) + "\n" + Sol_pending_2)
+                confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
+                b_si = types.InlineKeyboardButton("Si!", callback_data="si_spc")
+                b_no = types.InlineKeyboardButton("No, Solo quería revisar", callback_data="no_spc")
+                confirmar_markup.add(b_si, b_no)
+                bot.send_message(message.chat.id, "¿Quieres Cancelarla?", reply_markup=confirmar_markup)
+            else:
+                bot.send_chat_action(message.chat.id, "typing")
+                bot.send_message(message.chat.id, Sol_pending_null)
+        else:
+            bot.send_chat_action(message.chat.id, "typing")
+            bot.send_sticker(message.chat.id, st.s_nope)
+            bot.send_message(message.chat.id, usr_denied)
+    except Exception as e5:
+        bot.send_chat_action(message.chat.id, "typing")
+        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(solicitudpendiente_cmd.__name__) + " " + str(e5) +
+                         "Para usuario ")
+        print(e5)
+
+
+@bot.message_handler(commands=["adminsolicitudes"])
+def adminsolicitudes_cmd(message):
+    try:
+        if check_user(str(message.chat.id)):
+            bot.send_message(message.chat.id, Placeholder)
+        else:
+            bot.send_sticker(message.chat.id, st.s_nope)
+            bot.send_message(message.chat.id, usr_denied)
+    except Exception as e6:
+        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(adminsolicitudes_cmd.__name__) + " " + str(e6) +
+                         "Para usuario ")
+        print(e6)
+
+
+@bot.message_handler(commands=["comentario"])
+def comentario_cmd(message):
+    try:
+        if check_user(str(message.chat.id)):
+            bot.send_message(message.chat.id, Placeholder)
+        else:
+            bot.send_sticker(message.chat.id, st.s_nope)
+            bot.send_message(message.chat.id, usr_denied)
+    except Exception as e7:
+        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(comentario_cmd.__name__) + " " + str(e7) +
+                         "Para usuario ")
+        print(e7)
+
+
+@bot.message_handler(commands=["hola"])
+def hola_egg(message):
+    try:
+        bot.send_chat_action(message.chat.id, "record_voice")
+        bot.send_sticker(message.chat.id, st.s_egg_1)
+        bot.send_audio(chat_id=message.chat.id, audio=open("./Resources/Hola.mp3", "rb"), caption="Hola")
+    except Exception as e8:
+        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(hola_egg.__name__) + " " + str(e8) + "Para usuario ")
+        print(e8)
+
+
+@bot.message_handler(content_types=["text"])
+def text_received(message):
+    try:
+        if not message.text.startswith('/'):
+            query4 = "SELECT Telegram_chat_id, Nombres FROM [GLSYS_WatchDog].dbo.[GLSYS_Empleados_telegram] WHERE " \
+                    "Telegram_chat_id = '" + str(message.chat.id) + "';"
+            conn4 = pyodbc.connect(FULL_CONNECTION_STR)
+            cursor4 = conn4.cursor()
+            # time.sleep(1)
+            cursor4.execute(query4)
+            row3 = cursor4.fetchone()
+            if row3:
+                bot.send_chat_action(message.chat.id, "typing")
+                bot.send_sticker(message.chat.id, st.s_hi)
+                bot.send_message(message.chat.id, "Hola de nuevo " + row3.Nombres + Bienvenida, reply_markup=keyboard1)
+            else:
+                bot.send_chat_action(message.chat.id, "typing")
+                bot.send_sticker(message.chat.id, st.s_hi)
+                bot.send_message(message.chat.id, Bienvenida_alt, reply_markup=markup)
+    except Exception as e8:
+        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(text_received.__name__) + " " + str(e8) +
+                         "Para usuario ")
+        print(e8)
+
+
+@bot.message_handler(content_types=["contact"])
+def contact_received(message):
+    try:
+        bot.send_chat_action(message.chat.id, "typing")
+        reg_contact(message)
+    except Exception as e9:
+        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(contact_received.__name__) + " " + str(e9) +
+                         "Para usuario ")
+        print(e9)

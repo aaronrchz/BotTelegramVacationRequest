@@ -14,7 +14,7 @@ def temp_data_setup(data):
         print(e)
     finally:
         file.close()
-        #print(str(data) + ".txt created")
+        # print(str(data) + ".txt created")
 
 
 def temp_data_writer(name, data, delimitator):
@@ -28,7 +28,7 @@ def temp_data_writer(name, data, delimitator):
 
 def temp_file_finish(name):
     try:
-        file = open("./tempdata/"+ str(name) +".txt")
+        file = open("./tempdata/" + str(name) + ".txt")
         file.close()
         if os.path.exists("./tempdata/" + str(name) + ".txt"):
             os.remove("./tempdata/" + str(name) + ".txt")
@@ -61,8 +61,8 @@ def temp_last_data_eraser(name, delimitator):
 
 
 def temp_data_get(name):
-    file = open("./tempdata/"+ str(name) + ".txt", "r")
-    data= str(file.read())
+    file = open("./tempdata/" + str(name) + ".txt", "r")
+    data = str(file.read())
     data = data.strip(DATA_DIVIDER)
     file.close()
     data_holder = data.split(DATA_CONTAINER_START)
