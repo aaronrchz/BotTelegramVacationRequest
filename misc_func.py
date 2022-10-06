@@ -11,17 +11,18 @@ def send_comment(message):
     try:
         queryc = "SELECT Telegram_chat_id, Nombres, ApellidoP, ApellidoM FROM [GLSYS_WatchDog].dbo." \
                 "[GLSYS_Empleados_telegram] WHERE Telegram_chat_id = '" + str(message.chat.id) + "'"
+        now = datetime.datetime.now()
         conn = pyodbc.connect(FULL_CONNECTION_STR)
         cursor = conn.cursor()
         cursor.execute(queryc)
         data = cursor.fetchone()
         nombre_c = data.Nombres + " " + data.ApellidoP + " " + data.ApellidoM
         bot.send_sticker(CHAT_LOGGER, st.s_egg_huh)
-        bot.send_message(CHAT_LOGGER, "Nuevo comentario de " + str(message.chat.id) + " " + nombre_c + " \n\n"
-                         + message.text)
+        bot.send_message(CHAT_LOGGER, "Nuevo comentario de " + str(message.chat.id) + " " + nombre_c + " \n en: "
+                         + str(now) + "\n" + message.text)
         bot.send_sticker(message.chat.id, st.s_dev_working)
         bot.send_chat_action(message.chat.id, 'typing')
-        bot.send_message(message.chat.id, Comentario_end)
+        bot.send_message(message.chat.id, Comentario_end, reply_markup=keyboard1)
     except Exception as err:
         bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
         bot.send_message(CHAT_LOGGER, "Error Generado en " + str(send_comment.__name__) + " " + str(err) +
