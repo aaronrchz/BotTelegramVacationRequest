@@ -282,6 +282,9 @@ def cancelar_sol(call: types.CallbackQuery):
             # print(row8)
             cursor8.close()
             conn8.close()
+            bot.send_chat_action(call.from_user.id, 'choose_sticker')
+            bot.send_sticker(call.from_user.id, st.s_despair)
+            bot.send_chat_action(call.from_user.id, 'typing')
             bot.send_message(call.from_user.id, Sol_c_before_approval, reply_markup=keyboard1)
     except Exception as err:
         bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
@@ -296,4 +299,8 @@ def cancelar_sol(call: types.CallbackQuery):
     bot.delete_message(call.from_user.id, call.message.id)
     bot.send_message(call.from_user.id, Entendido, reply_markup=keyboard1)
     bot.send_sticker(call.from_user.id, st.s_ok)
-    
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("Sol:"))
+def admin_sol_options(call: types.CallbackQuery):
+    work_in_progress_callback(call.message.id, call.from_user.id)

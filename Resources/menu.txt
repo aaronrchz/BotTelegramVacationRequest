@@ -1,8 +1,8 @@
 # simplemente lista de comandos añadidos al menu del bot, cambiar este archivo no tiene start-inicio
 solicitarvacaciones-para solicitar vacaciones
-consulta_dias-para ver tus dias disponibles
-solicitudpendiente-para revisar si tienes alguna solicitud pendiente de autorizacion
-adminsolicitudes-para autorizar o denegar solicitudes (solo para los gerentes)
-comentario-para enviar algun comentario al creadorningun efecto
-reinicio-si hay algun error de comportamiento, puede usarlo para intentar arreglarlo (uselo con cuidado, solo reinicia datos temporales de procesos no finalizados)
-mas-ver mas comandos
+consulta_dias-para ver tus días disponibles
+solicitudpendiente-para revisar o cancelar tu última solicitud pendiente de autorización
+adminsolicitudes-para administrar tus solicitudes
+comentario-para enviar algún comentario al desarrollador
+reinicio-si hay algún error de comportamiento, puede usarlo para intentar arreglarlo (uselo con cuidado, solo reinicia datos temporales de procesos no finalizados)
+mas-ver más comandos

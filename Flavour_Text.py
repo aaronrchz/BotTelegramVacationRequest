@@ -12,8 +12,8 @@ Bienvenida = " , Estoy para ayudarte, que puedo hacer por ti?" + u'\U0001F64B\U0
               "botones del teclado o utilizar el menú desplegable" \
             + "\n/solicitarvacaciones -para solicitar vacaciones " + u'\U0001F3D6' \
             + "\n/consulta_dias -para ver tus días disponibles " + u'\U0001F64B\U0000200D\U00002640\U0000FE0F' \
-            + "\n/solicitudpendiente -para revisar si tienes alguna solicitud pendiente de autorizacion" + '\U0001F4DC'\
-            + "\n/adminsolicitudes -para autorizar o denegar solicitudes (solo para los gerentes) " + u'\U000026D4' + \
+            + "\n/solicitudpendiente -para revisar o cancelar tu última solicitud pendiente de autorización" + '\U0001F4DC'\
+            + "\n/adminsolicitudes -para administrar tus solicitudes " + u'\U000026D4' + \
              u'\U00002705'\
             + "\n/comentario -para enviar algún comentario al desarrollador" + u'\U0001F469\U0000200D\U0001F527'
 Bienvenida_alt = "Hola, mi nombre es Rebecca"+u'\U0001F471\U0000200D\U00002640\U0000FE0F'+" Asistente virtual de RH " \
@@ -23,6 +23,7 @@ Bienvenida_alt = "Hola, mi nombre es Rebecca"+u'\U0001F471\U0000200D\U00002640\U
                 + u'\U0001F575\U0000FE0F\U0000200D\U00002640\U0000FE0F' + " Escribe /start para comenzar " + \
                  u'\U0001F469\U0000200D\U0001F4BB'
 Placeholder = "Placeholder" + u'\U0001F916'
+WorkInProgress = "Work in Progress" + u'\U0001F916'
 Entendido = "Entendido! " + u'\U0001F44D'
 Reinicio = "Reinicio exitoso " + u'\U0001F92A'
 Reinicio_nn = "No hay nada que borrar" + u'\U0001F937\U0000200D\U00002640\U0000FE0F'
@@ -73,3 +74,10 @@ Comentario_start = u'\U0001F481\U0000200D\U00002640\U0000FE0F' + " ¡Perfecto!, 
                    "pero, este no será anónimo, se usará tu id de usuario para identificarte, esto para evitar el" \
                                                                  " mal uso de esta función"
 Comentario_end = u'\U0001F469\U0000200D\U0001F527' + "Todo listo, tus comentarios han sido enviados"
+Admin_sol_bienv = u'\U0001F469\U0000200D\U0001F4BB' + "¡Entendido! puedo ver que tienes las siguientes solicitudes" \
+                                                     " generadas, presiona en la que quieras administrar : "
+Admin_sol_bienv_err = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, pero parece que no has levantado " \
+                                                                    "ninguna solicitud desde que comencé a trabajar " \
+                                                                    "en Grober, puedes levantar una usando el " \
+                                                                    "comando /solicitarvacaciones " + \
+                      u'\U0001F64B\U0000200D\U00002640\U0000FE0F'

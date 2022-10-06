@@ -184,7 +184,35 @@ def solicitudpendiente_cmd(message):
 def adminsolicitudes_cmd(message):
     try:
         if check_user(str(message.chat.id)):
-            bot.send_message(message.chat.id, Placeholder)
+            conn_sol = pyodbc.connect(FULL_CONNECTION_STR)
+            cursor_sol = conn_sol.cursor()
+            query_sol = "SELECT TOP 10 id_solicitud, FORMAT(Fecha_solicitud, 'dd/MM/yyyy') as Fecha_solicitud," \
+                        "FORMAT(Fecha_inicio,'dd/MM/yyyy') as Fecha_inicio , FORMAT(Fecha_fin,'dd/MM/yyyy') as " \
+                        "Fecha_fin, Motivo FROM [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] WHERE id_solicitud like'" \
+                        + str(message.chat.id) + "%' ORDER BY Fecha_solicitud DESC"
+            # print(query_sol)
+            keyboard_sol = types.InlineKeyboardMarkup(row_width=1)
+            cursor_sol.execute(query_sol)
+            data = cursor_sol.fetchall()
+            if data:
+                for row in data:
+                    b_sol = types.InlineKeyboardButton("Solicitud levantada: " + str(row.Fecha_solicitud) + " para ->" +
+                                                       str(row.Fecha_inicio) + "-" + str(row.Fecha_fin),
+                                                       callback_data="Sol:" + str(row.id_solicitud))
+                    keyboard_sol.add(b_sol)
+                bot_cancel = types.InlineKeyboardButton("Cambie de opinion, se cancela todo!!",
+                                                        callback_data="p_cancel")
+                keyboard_sol.add(bot_cancel)
+                bot.send_chat_action(message.chat.id, 'choose_sticker')
+                bot.send_sticker(message.chat.id, st.s_nice)
+                bot.send_chat_action(message.chat.id, 'typing')
+                bot.send_message(message.chat.id, Admin_sol_bienv, reply_markup=keyboard_sol)
+            else:
+                bot.send_chat_action(message.chat.id, 'choose_sticker')
+                bot.send_sticker(message.chat.id, st.s_oops)
+                bot.send_chat_action(message.chat.id, 'typing')
+                bot.send_message(message.chat.id, Admin_sol_bienv_err, reply_markup=keyboard1)
+
         else:
             bot.send_sticker(message.chat.id, st.s_nope)
             bot.send_message(message.chat.id, usr_denied)
@@ -200,7 +228,7 @@ def comentario_cmd(message):
     try:
         if check_user(str(message.chat.id)):
             bot.send_chat_action(message.chat.id, "typing")
-            bot.send_sticker(message.chat.id , st.s_wow)
+            bot.send_sticker(message.chat.id, st.s_wow)
             rplymrkp = types.ForceReply()
             msg = bot.send_message(message.chat.id, Comentario_start, reply_markup=rplymrkp)
             bot.register_next_step_handler(msg, send_comment)

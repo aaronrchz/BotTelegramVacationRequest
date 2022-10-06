@@ -7,6 +7,12 @@ import temp_file_handler as tf
 import stickers as st
 
 
+def work_in_progress_callback(message_id, user_id):
+    bot.delete_message(user_id, message_id)
+    bot.send_sticker(user_id, st.s_progress_ghost)
+    bot.send_message(user_id, WorkInProgress)
+
+
 def send_comment(message):
     try:
         queryc = "SELECT Telegram_chat_id, Nombres, ApellidoP, ApellidoM FROM [GLSYS_WatchDog].dbo." \
