@@ -15,7 +15,7 @@ Bienvenida = " , Estoy para ayudarte, que puedo hacer por ti?" + u'\U0001F64B\U0
             + "\n/solicitudpendiente -para revisar si tienes alguna solicitud pendiente de autorizacion" + '\U0001F4DC'\
             + "\n/adminsolicitudes -para autorizar o denegar solicitudes (solo para los gerentes) " + u'\U000026D4' + \
              u'\U00002705'\
-            + "\n/comentario -para enviar algún comentario al creador" + u'\U0001F469\U0000200D\U0001F527'
+            + "\n/comentario -para enviar algún comentario al desarrollador" + u'\U0001F469\U0000200D\U0001F527'
 Bienvenida_alt = "Hola, mi nombre es Rebecca"+u'\U0001F471\U0000200D\U00002640\U0000FE0F'+" Asistente virtual de RH " \
                                                                                           "en GroberLeon "\
                 + u'\U0001F9F5' + u'\U0001F9F6'+u'\U0001FAA2' + ", Estoy para ayudarte, No puedo identificar con " \
@@ -69,3 +69,7 @@ Sol_Rquest_mot = u'\U0001F469\U0000200D\U0001F4BB' + "Puedes redactar un motivo 
                                                      "alguno?"
 Sol_c_before_approval = u'\U0001F469\U0000200D\U0001F4BB' + "Tu solicitud ha sido cancelada antes de ser aprovada"
 # Sol_c_after_approval =
+Comentario_start = u'\U0001F481\U0000200D\U00002640\U0000FE0F' + " ¡Perfecto!, a continuación escribe tu comentario, " \
+                   "pero, este no será anónimo, se usará tu id de usuario para identificarte, esto para evitar el" \
+                                                                 " mal uso de esta función"
+Comentario_end = u'\U0001F469\U0000200D\U0001F527' + "Todo listo, tus comentarios han sido enviados"

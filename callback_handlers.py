@@ -2,7 +2,6 @@ from message_handlers import *
 from telebot import types
 import pyodbc
 import datetime
-import numpy as np
 import temp_file_handler as tf
 import stickers as st
 

@@ -199,7 +199,11 @@ def adminsolicitudes_cmd(message):
 def comentario_cmd(message):
     try:
         if check_user(str(message.chat.id)):
-            bot.send_message(message.chat.id, Placeholder)
+            bot.send_chat_action(message.chat.id, "typing")
+            bot.send_sticker(message.chat.id , st.s_wow)
+            rplymrkp = types.ForceReply()
+            msg = bot.send_message(message.chat.id, Comentario_start, reply_markup=rplymrkp)
+            bot.register_next_step_handler(msg, send_comment)
         else:
             bot.send_sticker(message.chat.id, st.s_nope)
             bot.send_message(message.chat.id, usr_denied)
@@ -214,7 +218,7 @@ def comentario_cmd(message):
 def hola_egg(message):
     try:
         bot.send_chat_action(message.chat.id, "record_voice")
-        bot.send_sticker(message.chat.id, st.s_egg_1)
+        bot.send_sticker(message.chat.id, st.s_egg_hi)
         bot.send_audio(chat_id=message.chat.id, audio=open("./Resources/Hola.mp3", "rb"), caption="Hola")
     except Exception as e8:
         bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
