@@ -7,6 +7,16 @@ import temp_file_handler as tf
 import stickers as st
 
 
+def notify_rh_so(id_usr, sol_id, nom_emp):
+    bot.send_sticker(RH_ID, st.s_hello)
+    confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
+    b_si = types.InlineKeyboardButton("Si,¡de una!", callback_data="Res_sol:")
+    b_no = types.InlineKeyboardButton("Nah, lo haré después :p", callback_data="res_snooze_sol")
+    confirmar_markup.add(b_si, b_no)
+    bot.send_message(RH_ID, Notify_rh_sol_t1 + str(sol_id) + Notify_connector_gen + str(nom_emp) )
+    bot.send_message(RH_ID, Notify_rh_sol_t2, reply_markup=confirmar_markup)
+
+
 def work_in_progress_callback(message_id, user_id):
     bot.delete_message(user_id, message_id)
     bot.send_sticker(user_id, st.s_progress_ghost)
@@ -90,10 +100,12 @@ def reg_solicitud(id_usr):
         conn1 = pyodbc.connect(FULL_CONNECTION_STR)
         cursor1 = conn1.cursor()
         # time.sleep(1)
-        query1 = "SELECT id_empleado FROM [GLSYS_WatchDog].dbo.[GLSYS_Empleados_telegram] WHERE Telegram_chat_id = " \
+        query1 = "SELECT id_empleado, Nombres, ApellidoP, ApellidoM FROM [GLSYS_WatchDog].dbo." \
+                 "[GLSYS_Empleados_telegram] WHERE Telegram_chat_id = " \
             "'" + str(id_usr) + "';"
         cursor1.execute(query1)
         emp_id = cursor1.fetchone()
+        nom_emp = str(emp_id.Nombres) + " " + str(emp_id.ApellidoP) + " " + str(emp_id.ApellidoM)
         query1 = "INSERT INTO [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] VALUES('" + id_sol + "', " \
                  + str(emp_id.id_empleado) + "" \
             ", cast (SYSDATETIME() AS DATE), '" + str(data_container[1]) + "','" + str(data_container[2]) + "'," + \
@@ -106,6 +118,7 @@ def reg_solicitud(id_usr):
         tf.temp_file_finish(str(id_usr))
         bot.send_sticker(id_usr, st.s_smile)
         bot.send_message(id_usr, Sol_end, reply_markup=keyboard1)
+        notify_rh_so(id_usr, id_sol, nom_emp)
     except Exception as e0:
         bot.send_message(id_usr, Error_gen, reply_markup=keyboard1)
         bot.send_message(CHAT_LOGGER, "Error Generado en " + str(reg_solicitud.__name__) + " " + str(e0) +

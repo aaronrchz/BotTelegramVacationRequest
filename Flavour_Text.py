@@ -1,3 +1,4 @@
+from config import *
 Bienvenida_notreg = "Hola, mi nombre es Rebecca"+u'\U0001F471\U0000200D\U00002640\U0000FE0F'+" , Estoy para ayudarte" \
                                                                                              ", por favor para " \
                                                                                              "iniciar" \
@@ -85,3 +86,7 @@ Admin_sol_bienv_err = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, 
                                                                     "en Grober, puedes levantar una usando el " \
                                                                     "comando /solicitarvacaciones " + \
                       u'\U0001F64B\U0000200D\U00002640\U0000FE0F'
+Notify_connector_gen = " Generada por: "
+Notify_rh_sol_t1 = "¡Hola " + RH_NAME + "! Hay una solicitud de vacaciones nueva con ID : "
+Notify_rh_sol_t2 = "Aún no ha sido autorizada por su supervisor, pero la puedes revisar y dar tu visto bueno para" \
+                   " que solo tenga que ser autorizada por el supervisor, ¿Quieres revisarlo ahora?"

@@ -245,7 +245,7 @@ def negacion_motivo(call: types.CallbackQuery):
         bot.delete_message(call.from_user.id, call.message.id)
         rplymrkup1 = types.ForceReply()
         tf.temp_last_data_eraser(str(call.from_user.id), DATA_DIVIDER)
-        msg = bot.send_message(call.from_user.id, "vale entonces escribe de nuevo el motivo", reply_markup=rplymrkup1)
+        msg = bot.send_message(call.from_user.id, "Vale entonces escribe de nuevo el motivo", reply_markup=rplymrkup1)
         bot.register_next_step_handler(msg, motivo_reg)
     except Exception as e17:
         bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
@@ -368,3 +368,13 @@ def admin_sol_options(call: types.CallbackQuery):
         bot.send_message(CHAT_LOGGER, "Error Generado en " + str(admin_sol_options.__name__) + " " + str(err) +
                          " Para usuario ")
         print(err)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("Res_sol:"))
+def res_sol_options(call: types.CallbackQuery):
+    work_in_progress_callback(call.message.id, call.from_user.id)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("res_snooze_sol"))
+def res_sol_snooze(call: types.CallbackQuery):
+    work_in_progress_callback(call.message.id, call.from_user.id)
