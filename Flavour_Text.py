@@ -40,13 +40,13 @@ Sol_dias_pre = "Ahora, ¿cuantos dias representa este perido? sí llegas a equiv
                + u'\U0001F469\U0000200D\U0001F4BB' + "(recuerda utilizar solo números, sin espacio u otros" \
               " caracteres)"
 Error_sol_dias = u'\U0001F916' + "Error usa solo números por favor"
-Sol_dias_1 = "Excelente!, entonces este periodo representa: "
+Sol_dias_1 = "¡Excelente!, entonces este periodo representa: "
 Sol_dias_2 = " dias de vacaciones, ¿es esto correcto?"
-Sol_mot_c = "Todo listo, ¿quieres corregir algo en el motivo o ya pudeo proceder con el regristro?" + u'\U0000270D'
+Sol_mot_c = "Todo listo, ¿quieres corregir algo en el motivo o ya puedo proceder con el regristro?" + u'\U0000270D'
 Sol_pre_end = u'\U0001F4CC' + "Tu solicitud quedó de la siguiente manera : "
 usr_denied = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, no estas autorizado aun para usar estos " \
                                                            "comandos, escribe /start para intentar indentificarte "
-Error_date = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siendo la fecha de fin no puede ser menos que la " \
+Error_date = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento la fecha de fin no puede ser menos que la " \
                                                            "de inicio, intentemos de nuevo"
 Sol_mot_toolong = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, escribiste mucho, trata de usar 542 " \
                                                                 "caracteres usanste: "
@@ -60,10 +60,14 @@ Error_pending = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, parece
                                                               " autoricen o rechacen la anterior, puedes consultar tu" \
                                                               " solicitud pendiente usando el comando " \
                                                               "/solicitudpendiente"
-Sol_pending_1 = u'\U0001F481\U0000200D\U00002640\U0000FE0F' + "Encontré que tienes una solicitud pendiente! la cual " \
-                                                              "es la siguiente"
+Sol_pending_1 = u'\U0001F481\U0000200D\U00002640\U0000FE0F' + "¡Encontré que tienes solicitudes pendientes! la última" \
+                                                              " es la siguiente"
 Sol_pending_2 = "No podría decirte en cuanto tiempo tendría respuesta  " + \
                 u'\U0001F937\U0000200D\U00002640\U0000FE0F' + " pero te avisaré cunado tenga respuesta" \
+                + u'\U0001F469\U0000200D\U0001F4BB'
+Sol_pending_query = "No podría decirte en cuanto tiempo tendría respuesta  " + \
+                    u'\U0001F937\U0000200D\U00002640\U0000FE0F' + " pero te avisaré cunado tenga respuesta \n o " \
+                                                                  "¿Quieres hacer algún cambio o cancelación?" \
                 + u'\U0001F469\U0000200D\U0001F4BB'
 Sol_pending_null = u'\U0001F469\U0000200D\U0001F4BB' + "No tienes solicitudes pendientes"
 Sol_Rquest_mot = u'\U0001F469\U0000200D\U0001F4BB' + "Puedes redactar un motivo para tu solicitud, ¿quieres incluir " \

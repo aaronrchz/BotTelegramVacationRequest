@@ -161,7 +161,7 @@ def solicitudpendiente_cmd(message):
                                  str(row8.Fecha_fin) + "\nTotal de días: " + str(row8.Num_dias) + "\nPor el motivo: " +
                                  str(row8.Motivo) + "\n" + Sol_pending_2)
                 confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
-                b_si = types.InlineKeyboardButton("Si!", callback_data="si_spc")
+                b_si = types.InlineKeyboardButton("Si!", callback_data="si_spc:" + str(row8.id_solicitud))
                 b_no = types.InlineKeyboardButton("No, Solo quería revisar", callback_data="no_spc")
                 confirmar_markup.add(b_si, b_no)
                 bot.send_message(message.chat.id, "¿Quieres Cancelarla?", reply_markup=confirmar_markup)
@@ -207,6 +207,8 @@ def adminsolicitudes_cmd(message):
                 bot.send_sticker(message.chat.id, st.s_nice)
                 bot.send_chat_action(message.chat.id, 'typing')
                 bot.send_message(message.chat.id, Admin_sol_bienv, reply_markup=keyboard_sol)
+                cursor_sol.close()
+                conn_sol.close()
             else:
                 bot.send_chat_action(message.chat.id, 'choose_sticker')
                 bot.send_sticker(message.chat.id, st.s_oops)

@@ -1,4 +1,5 @@
 from message_handlers import *
+import config as cf
 from telebot import types
 import pyodbc
 import datetime
@@ -188,6 +189,7 @@ def negacion_dias(call: types.CallbackQuery):
 @bot.callback_query_handler(func=lambda call: call.data.startswith("si_pm"))
 def pre_conf_motivo_af(call: types.CallbackQuery):
     try:
+        bot.delete_message(call.from_user.id, call.message.id)
         bot.send_chat_action(call.from_user.id, "typing")
         rplymrkup = types.ForceReply()
         msg = bot.send_message(call.from_user.id, Sol_mot, reply_markup=rplymrkup)
@@ -270,13 +272,15 @@ def proceso_cancelado(call: types.CallbackQuery):
 @bot.callback_query_handler(func=lambda call: call.data.startswith("si_spc"))
 def cancelar_sol(call: types.CallbackQuery):
     try:
+        spc_data = str(call.data)
+        spc_data = spc_data.strip("si_spc:")
         bot.delete_message(call.from_user.id, call.message.id)
         bot.send_chat_action(call.from_user.id, "typing")
         if check_user(str(call.from_user.id)):
             conn8 = pyodbc.connect(FULL_CONNECTION_STR)
             cursor8 = conn8.cursor()
-            query7 = "UPDATE  [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] SET Status = 'X' WHERE id_solicitud like'" \
-                     + str(call.from_user.id) + "%' AND Status = 'P';"
+            query7 = "UPDATE  [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] SET Status = 'X' WHERE id_solicitud  = '" \
+                     + spc_data + "' AND Status = 'P';"
             cursor8.execute(query7)
             cursor8.commit()
             # print(row8)
@@ -303,4 +307,64 @@ def cancelar_sol(call: types.CallbackQuery):
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("Sol:"))
 def admin_sol_options(call: types.CallbackQuery):
-    work_in_progress_callback(call.message.id, call.from_user.id)
+    try:
+        usr_id = call.from_user.id
+        bot.send_message(usr_id)
+        sol_id = str(call.data)
+        sol_id = sol_id.strip("Sol:")
+        conn_sol = pyodbc.connect(FULL_CONNECTION_STR)
+        cursor_sol = conn_sol.cursor()
+        query_sol = "SELECT TOP 10 id_solicitud, FORMAT(Fecha_solicitud, 'dd/MM/yyyy') as Fecha_solicitud," \
+                    "FORMAT(Fecha_inicio,'dd/MM/yyyy') as Fecha_inicio , FORMAT(Fecha_fin,'dd/MM/yyyy') as " \
+                    "Fecha_fin, Motivo, Status FROM [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] WHERE id_solicitud = '"\
+                    + sol_id + "';"
+        # print(query_sol)
+        cursor_sol.execute(query_sol)
+        data = cursor_sol.fetchone()
+        work_in_progress_callback(call.message.id, usr_id)
+        status = data.Status
+        status = status.strip()
+        match status:
+            case cf.STAT_PENDING_GEN:
+                bot.send_chat_action(usr_id, "choose_sticker")
+                bot.send_sticker(usr_id, st.s_time_meh)
+                bot.send_chat_action(usr_id, 'typing')
+                bot.send_message(usr_id, "Ls datos son:\n" +
+                                 "ID: " + str(data.id_solicitud) + "\n" +
+                                 "Fecha de solicitud: " + str(data.Fecha_solicitud) + "\n" +
+                                 "Fecha de inicio Solicitada: " + str(data.Fecha_inicio) + "\n" +
+                                 "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin)+ "\n" +
+                                 "Status: Pendiente de revisión general\n" + Sol_pending_query)
+            case cf.STAT_APPROVED_RH:
+                bot.send_message(usr_id, Placeholder)
+            case cf.STAT_APPROVED_GEN:
+                bot.send_message(usr_id, Placeholder)
+            case cf.STAT_APPROVED_MAN:
+                bot.send_message(usr_id, Placeholder)
+            case cf.STAT_APPROVED_GEN_CH:
+                bot.send_message(usr_id, Placeholder)
+            case cf.STAT_APPROVED_MAN_CH:
+                bot.send_message(usr_id, Placeholder)
+            case cf.STAT_APPROVED_RH_CH:
+                bot.send_message(usr_id, Placeholder)
+            case cf.STAT_REG_GEN:
+                bot.send_message(usr_id, Placeholder)
+            case cf.STAT_REG_RH:
+                bot.send_message(usr_id, Placeholder)
+            case cf.STAT_REG_MAN:
+                bot.send_message(usr_id, Placeholder)
+            case cf.STAT_CANCELED_BF_A:
+                bot.send_message(usr_id, Placeholder)
+            case cf.STAT_CANCELED_AF_A_GEN:
+                bot.send_message(usr_id, Placeholder)
+            case cf.STAT_CANCELED_AF_A_RH:
+                bot.send_message(usr_id, Placeholder)
+            case cf.STAT_CANCELED_AF_A_MAN:
+                bot.send_message(usr_id, Placeholder)
+            case _:
+                bot.send_message(usr_id, Placeholder)
+    except Exception as err:
+        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(admin_sol_options.__name__) + " " + str(err) +
+                         " Para usuario ")
+        print(err)
