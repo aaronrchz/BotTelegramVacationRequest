@@ -275,6 +275,8 @@ def text_received(message):
                 bot.send_chat_action(message.chat.id, "typing")
                 bot.send_sticker(message.chat.id, st.s_hi)
                 bot.send_message(message.chat.id, Bienvenida_alt, reply_markup=markup)
+            cursor4.close()
+            conn4.close()
     except Exception as e8:
         bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
         bot.send_message(CHAT_LOGGER, "Error Generado en " + str(text_received.__name__) + " " + str(e8) +

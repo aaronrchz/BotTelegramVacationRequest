@@ -90,3 +90,8 @@ Notify_connector_gen = " Generada por: "
 Notify_rh_sol_t1 = "¡Hola " + RH_NAME + "! Hay una solicitud de vacaciones nueva con ID : "
 Notify_rh_sol_t2 = "Aún no ha sido autorizada por su supervisor, pero la puedes revisar y dar tu visto bueno para" \
                    " que solo tenga que ser autorizada por el supervisor, ¿Quieres revisarlo ahora?"
+Notify_sup_sol_t0 = "¡Hola "
+Notify_sup_sol_t1 = "! Hay una solicitud de vacaciones nueva con ID : "
+Notify_sup_sol_t2 = "Aún no ha sido autorizada por recursos humanos, pero la puedes revisar y dar tu visto bueno para" \
+                   " que solo tenga que ser autorizada por recursos humanos, ¿Quieres revisarlo ahora?"
+Sol_auth_allow_start = "¡Perfecto, iniciemos, veamos...."

@@ -309,7 +309,7 @@ def cancelar_sol(call: types.CallbackQuery):
 def admin_sol_options(call: types.CallbackQuery):
     try:
         usr_id = call.from_user.id
-        bot.send_message(usr_id)
+        bot.send_message(usr_id, "Entendido")
         sol_id = str(call.data)
         sol_id = sol_id.strip("Sol:")
         conn_sol = pyodbc.connect(FULL_CONNECTION_STR)
@@ -333,7 +333,7 @@ def admin_sol_options(call: types.CallbackQuery):
                                  "ID: " + str(data.id_solicitud) + "\n" +
                                  "Fecha de solicitud: " + str(data.Fecha_solicitud) + "\n" +
                                  "Fecha de inicio Solicitada: " + str(data.Fecha_inicio) + "\n" +
-                                 "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin)+ "\n" +
+                                 "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin) + "\n" +
                                  "Status: Pendiente de revisión general\n" + Sol_pending_query)
             case cf.STAT_APPROVED_RH:
                 bot.send_message(usr_id, Placeholder)
@@ -372,9 +372,93 @@ def admin_sol_options(call: types.CallbackQuery):
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("Res_sol:"))
 def res_sol_options(call: types.CallbackQuery):
-    work_in_progress_callback(call.message.id, call.from_user.id)
+    try:
+        # work_in_progress_callback(call.message.id, call.from_user.id)
+        bot.delete_message(call.from_user.id, call.message.id)
+        call_data_raw = str(call.data)
+        call_data_raw = call_data_raw.strip("Res_sol:")
+        call_data_alm = call_data_raw.split(";")
+        sol_id = str(call.data)
+        sol_id = sol_id.strip("Res_sol:")
+        sol_id = sol_id.strip("rh;")
+        sol_id = sol_id.strip("sup;")
+        conn_sol = pyodbc.connect(FULL_CONNECTION_STR)
+        cursor_sol = conn_sol.cursor()
+        query_sol = "SELECT TOP 10 id_solicitud, FORMAT(Fecha_solicitud, 'dd/MM/yyyy') as Fecha_solicitud," \
+                    "FORMAT(Fecha_inicio,'dd/MM/yyyy') as Fecha_inicio , FORMAT(Fecha_fin,'dd/MM/yyyy') as " \
+                    "Fecha_fin, Motivo, Status FROM [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] WHERE id_solicitud = '" \
+                    + sol_id + "';"
+        # print(query_sol)
+        cursor_sol.execute(query_sol)
+        data = cursor_sol.fetchone()
+        usr_id = call.from_user.id
+        bot.send_chat_action(usr_id, 'choose_sticker')
+        bot.send_sticker(usr_id, st.s_like_emoji)
+        bot.send_chat_action(usr_id, 'typing')
+        confirmar_markup = types.InlineKeyboardMarkup(row_width=1)
+        b_si = types.InlineKeyboardButton("¡Autorizala!", callback_data="Allow_sol_c:" + call_data_alm[0] + ";")
+        b_no = types.InlineKeyboardButton("Negarla :/", callback_data="Deny_sol_c:" + call_data_alm[0] + ";")
+        b_change = types.InlineKeyboardButton("Necesito Corregir algo", callback_data="change_data")
+        b_cancel = types.InlineKeyboardButton("Cambie de opinion, lo revisaré mas tarde", callback_data="p_cancel")
+        confirmar_markup.add(b_si, b_no, b_change, b_cancel)
+        bot.send_message(usr_id, "Ls datos son:\n" +
+                         "ID: " + str(data.id_solicitud) + "\n" +
+                         "Fecha de solicitud: " + str(data.Fecha_solicitud) + "\n" +
+                         "Fecha de inicio Solicitada: " + str(data.Fecha_inicio) + "\n" +
+                         "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin) + "\n")
+        bot.send_message(usr_id,"¿Qué quieres hacer con esta solicitud?", reply_markup=confirmar_markup)
+    except Exception as err:
+        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(res_sol_options.__name__) + " " + str(err) +
+                         " Para usuario ")
+        print(err)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("res_snooze_sol"))
 def res_sol_snooze(call: types.CallbackQuery):
     work_in_progress_callback(call.message.id, call.from_user.id)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("Allow_sol_c:"))
+def res_sol_allow(call: types.CallbackQuery):
+    try:
+        bot.send_message(call.from_user.id, Sol_auth_allow_start)
+        call_data_raw = str(call.data)
+        call_data_raw = call_data_raw.strip("Allow_sol_c:")
+        call_data_holder = call_data_raw.split(";")
+        query_par = "SELECT Status FROM [GLSYS_Watchdog].dbo.[GLSYS_Vacaciones_tl] WHERE id_solicitud like '" + \
+                    call_data_holder[1] + "%' "
+        if call_data_holder[0] == "rh":
+            query_where = "AND (Status = '" + STAT_PENDING_GEN + "' OR  Status = '" + STAT_APPROVED_MAN + "' OR " \
+                            "Status = '" + STAT_APPROVED_MAN_CH+"');"
+        elif call_data_holder[0] == "sup":
+            query_where = "AND (Status = '" + STAT_PENDING_GEN + "' OR  Status = '" + STAT_APPROVED_RH + "' OR " \
+                            "Status = '" + STAT_APPROVED_RH_CH + "');"
+        else:
+            query_where = " "
+        query = query_par + query_where
+        conn_sol = pyodbc.connect(FULL_CONNECTION_STR)
+        cursor_sol = conn_sol.cursor()
+        cursor_sol.execute(query)
+        data = cursor_sol.fetchone()
+        if data:
+            status = data.Status
+            status = status.strip()
+            if status == STAT_PENDING_GEN and call_data_holder[0] == "rh":
+                query_set = "UPDATE  [GLSYS_Watchdog].dbo.[GLSYS_Vacaciones_tl] SET Status  = '" + STAT_APPROVED_RH +\
+                            "' WHERE id_solicitud like '" + call_data_holder[1] + "%'"
+            elif status == STAT_PENDING_GEN and call_data_holder[0] == "sup":
+                query_set = "UPDATE  [GLSYS_Watchdog].dbo.[GLSYS_Vacaciones_tl] SET Status  = '" + STAT_APPROVED_RH + \
+                            "' WHERE id_solicitud like '" + call_data_holder[1] + "%'"
+            elif (status == STAT_APPROVED_RH and call_data_holder[0] == "sup") \
+                    or (status == STAT_APPROVED_MAN and call_data_holder[0] == "RH"):
+                query_set = "UPDATE  [GLSYS_Watchdog].dbo.[GLSYS_Vacaciones_tl] SET Status  = '" + STAT_APPROVED_GEN + \
+                            "' WHERE id_solicitud like '" + call_data_holder[1] + "%'"
+            cursor_sol.execute(query_set)
+        else:
+            bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
+    except Exception as err:
+        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(res_sol_allow.__name__) + " " + str(err) +
+                         " Para usuario ")
+        print(err)
