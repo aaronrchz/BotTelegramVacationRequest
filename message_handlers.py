@@ -5,6 +5,7 @@ import pyodbc
 import datetime
 import temp_file_handler as tf
 import stickers as st
+from custom_classes import RequestStatus
 
 
 @bot.message_handler(commands=["start"])
@@ -146,25 +147,59 @@ def solicitudpendiente_cmd(message):
         if check_user(str(message.chat.id)):
             conn8 = pyodbc.connect(FULL_CONNECTION_STR)
             cursor8 = conn8.cursor()
-            query7 = "SELECT id_solicitud, Fecha_solicitud, Fecha_inicio, Fecha_fin, Num_dias, Motivo FROM" \
-                     " [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] WHERE id_solicitud like'" \
-                     + str(message.chat.id) + "%' AND Status = 'P';"
+            query7 = "SELECT id_solicitud, Fecha_solicitud, Fecha_inicio, Fecha_fin, Num_dias, Motivo, Status FROM " \
+                     "[GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] WHERE id_solicitud like'" + str(message.chat.id) + \
+                     "%' AND Status = '" + RequestStatus.STAT_PENDING_GEN + "' OR Status = '" + \
+                     RequestStatus.STAT_APPROVED_RH + "' OR Status = '" + RequestStatus.STAT_APPROVED_RH_CH + \
+                     "' OR Status = '" + RequestStatus.STAT_APPROVED_MAN + "' OR Status = '" + \
+                     RequestStatus.STAT_APPROVED_MAN_CH + "';"
             cursor8.execute(query7)
             row8 = cursor8.fetchone()
             # print(row8)
             cursor8.close()
             conn8.close()
             if row8:
-                bot.send_chat_action(message.chat.id, "typing")
-                bot.send_message(message.chat.id, Sol_pending_1 + "\nFecha de Solicitud: " + str(row8.Fecha_solicitud) +
-                                 "\nFecha de inicio: " + str(row8.Fecha_inicio) + "\nFecha de reincoporación: " +
-                                 str(row8.Fecha_fin) + "\nTotal de días: " + str(row8.Num_dias) + "\nPor el motivo: " +
-                                 str(row8.Motivo) + "\n" + Sol_pending_2)
-                confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
-                b_si = types.InlineKeyboardButton("Si!", callback_data="si_spc:" + str(row8.id_solicitud))
-                b_no = types.InlineKeyboardButton("No, Solo quería revisar", callback_data="no_spc")
-                confirmar_markup.add(b_si, b_no)
-                bot.send_message(message.chat.id, "¿Quieres Cancelarla?", reply_markup=confirmar_markup)
+                status = str(row8.Status)
+                status = status.strip()
+                if status == RequestStatus.STAT_APPROVED_MAN or status == RequestStatus.STAT_APPROVED_MAN_CH:
+                    bot.send_chat_action(message.chat.id, "typing")
+                    bot.send_message(message.chat.id, Sol_pending_1 + "\nFecha de Solicitud: " +
+                                     str(row8.Fecha_solicitud) + "\nFecha de inicio: " + str(row8.Fecha_inicio)
+                                     + "\nFecha de reincoporación: " + str(row8.Fecha_fin) + "\nTotal de días: "
+                                     + str(row8.Num_dias) + "\nPor el motivo: " + str(row8.Motivo) + "\n"
+                                     + Sol_notify_accepted_sup + str(row8.Fecha_solicitud) + Sol_notify_accepted_sup_1)
+                    confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
+                    b_si = types.InlineKeyboardButton("Si!", callback_data="si_spc:" + status + ";"
+                                                                           + str(row8.id_solicitud))
+                    b_no = types.InlineKeyboardButton("No, Solo quería revisar", callback_data="no_spc")
+                    confirmar_markup.add(b_si, b_no)
+                    bot.send_message(message.chat.id, "¿Quieres Cancelarla?", reply_markup=confirmar_markup)
+                if status == RequestStatus.STAT_APPROVED_RH or status == RequestStatus.STAT_APPROVED_RH:
+                    bot.send_chat_action(message.chat.id, "typing")
+                    bot.send_message(message.chat.id, Sol_pending_1 + "\nFecha de Solicitud: " +
+                                     str(row8.Fecha_solicitud) + "\nFecha de inicio: " + str(row8.Fecha_inicio)
+                                     + "\nFecha de reincoporación: " + str(row8.Fecha_fin) + "\nTotal de días: "
+                                     + str(row8.Num_dias) + "\nPor el motivo: " + str(row8.Motivo) + "\n"
+                                     + Sol_notify_accepted_rh + str(row8.Fecha_solicitud) + Sol_notify_accepted_rh_1)
+                    confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
+                    b_si = types.InlineKeyboardButton("Si!", callback_data="si_spc:" + status + ";"
+                                                                           + str(row8.id_solicitud))
+                    b_no = types.InlineKeyboardButton("No, Solo quería revisar", callback_data="no_spc")
+                    confirmar_markup.add(b_si, b_no)
+                    bot.send_message(message.chat.id, "¿Quieres Cancelarla?", reply_markup=confirmar_markup)
+                if status == RequestStatus.STAT_PENDING_GEN:
+                    bot.send_chat_action(message.chat.id, "typing")
+                    bot.send_message(message.chat.id, Sol_pending_1 + "\nFecha de Solicitud: " +
+                                     str(row8.Fecha_solicitud) + "\nFecha de inicio: " + str(row8.Fecha_inicio)
+                                     + "\nFecha de reincoporación: " + str(row8.Fecha_fin) + "\nTotal de días: "
+                                     + str(row8.Num_dias) + "\nPor el motivo: " + str(row8.Motivo) + "\n"
+                                     + Sol_pending_2)
+                    confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
+                    b_si = types.InlineKeyboardButton("Si!", callback_data="si_spc:" + status + ";"
+                                                                           + str(row8.id_solicitud))
+                    b_no = types.InlineKeyboardButton("No, Solo quería revisar", callback_data="no_spc")
+                    confirmar_markup.add(b_si, b_no)
+                    bot.send_message(message.chat.id, "¿Quieres Cancelarla?", reply_markup=confirmar_markup)
             else:
                 bot.send_chat_action(message.chat.id, "typing")
                 bot.send_message(message.chat.id, Sol_pending_null)

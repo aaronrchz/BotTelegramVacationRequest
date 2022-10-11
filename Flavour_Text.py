@@ -74,7 +74,12 @@ Sol_pending_null = u'\U0001F469\U0000200D\U0001F4BB' + "No tienes solicitudes pe
 Sol_Rquest_mot = u'\U0001F469\U0000200D\U0001F4BB' + "Puedes redactar un motivo para tu solicitud, ¿quieres incluir " \
                                                      "alguno?"
 Sol_c_before_approval = u'\U0001F469\U0000200D\U0001F4BB' + "Tu solicitud ha sido cancelada antes de ser aprovada"
-# Sol_c_after_approval =
+Sol_c_after_approval_rh = u'\U0001F469\U0000200D\U0001F4BB' + "Tu solicitud ha sido cancelada después de ser aprovada" \
+                                                              "por rh"
+Sol_c_after_approval_sup = u'\U0001F469\U0000200D\U0001F4BB' + "Tu solicitud ha sido cancelada después de ser " \
+                                                               "aprovada por tu supervisor"
+Sol_c_after_approval = u'\U0001F469\U0000200D\U0001F4BB' + "Tu solicitud ha sido cancelada después de ser aprovada "
+Sol_c = u'\U0001F469\U0000200D\U0001F4BB' + "Tu solicitud ha sido cancelada err"
 Comentario_start = u'\U0001F481\U0000200D\U00002640\U0000FE0F' + " ¡Perfecto!, a continuación escribe tu comentario, " \
                    "pero, este no será anónimo, se usará tu id de usuario para identificarte, esto para evitar el" \
                                                                  " mal uso de esta función"
@@ -95,3 +100,14 @@ Notify_sup_sol_t1 = "! Hay una solicitud de vacaciones nueva con ID : "
 Notify_sup_sol_t2 = "Aún no ha sido autorizada por recursos humanos, pero la puedes revisar y dar tu visto bueno para" \
                    " que solo tenga que ser autorizada por recursos humanos, ¿Quieres revisarlo ahora?"
 Sol_auth_allow_start = "¡Perfecto, iniciemos, veamos...."
+Sol_auth_allow_already = "¡Parece ser que la otra parte ya la autorizó! sigamos..."
+Sol_auth_allow_finish_rh = "¡Listo! ha quedado autorizada de tu parte, solo hay que esperar al supervisor"
+Sol_auth_allow_finish_sup = "¡Listo! ha quedado autorizada de tu parte, solo hay que esperar a RH"
+Sol_auth_allow_finish_gen = "¡Listo! ha quedado autorizada , ¡le notificaré al solicitante!"
+Sol_notify_accepted = "¡Hola!, buenas noticias para ti,"
+Sol_notify_accepted_rh = " Parace ser que RH ha autorizado tu solicitud levantada el día: "
+Sol_notify_accepted_sup = " Parace ser que tu supervisor ha autorizado tu solicitud levantada el día: "
+Sol_notify_accepted_rh_1 = " Solo falta que tu supervisor lo haga!"
+Sol_notify_accepted_sup_1 = " Solo falta que RH lo haga!"
+Sol_notify_finish = "Tu solicitud levantada el día: "
+Sol_notify_accepted_finish = " ¡Ha sido Completamente autorizada!"

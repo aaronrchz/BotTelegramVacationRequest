@@ -7,7 +7,7 @@ import temp_file_handler as tf
 import stickers as st
 
 
-def notify_sup_so(sol_id, id_sup, nom_emp):
+def notify_sup_so(sol_id, id_sup, nom_emp, id_emp_tel):
     query4 = "SELECT Telegram_chat_id, Nombres FROM [GLSYS_WatchDog].dbo.[GLSYS_Empleados_telegram] WHERE " \
              "id_empleado = '" + str(id_sup) + "';"
     conn4 = pyodbc.connect(FULL_CONNECTION_STR)
@@ -17,7 +17,7 @@ def notify_sup_so(sol_id, id_sup, nom_emp):
     chat_sup = int(row3.Telegram_chat_id)
     bot.send_sticker(chat_sup, st.s_hello)
     confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
-    b_si = types.InlineKeyboardButton("Si,¡de una!", callback_data="Res_sol:rh;" + str(sol_id))
+    b_si = types.InlineKeyboardButton("Si,¡de una!", callback_data="Res_sol:sup;" + str(sol_id) + ";" + str(id_emp_tel))
     b_no = types.InlineKeyboardButton("Nah, lo haré después :p", callback_data="res_snooze_sol")
     confirmar_markup.add(b_si, b_no)
     bot.send_message(chat_sup, Notify_sup_sol_t0 + row3.Nombres + Notify_sup_sol_t1 + str(sol_id) +
@@ -27,10 +27,10 @@ def notify_sup_so(sol_id, id_sup, nom_emp):
     conn4.close()
 
 
-def notify_rh_so(sol_id, nom_emp):
+def notify_rh_so(sol_id, nom_emp, id_emp_tel):
     bot.send_sticker(RH_ID, st.s_hello)
     confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
-    b_si = types.InlineKeyboardButton("Si,¡de una!", callback_data="Res_sol:sup;"+str(sol_id))
+    b_si = types.InlineKeyboardButton("Si,¡de una!", callback_data="Res_sol:rh;"+str(sol_id) + ";" + str(id_emp_tel))
     b_no = types.InlineKeyboardButton("Nah, lo haré después :p", callback_data="res_snooze_sol")
     confirmar_markup.add(b_si, b_no)
     bot.send_message(RH_ID, Notify_rh_sol_t1 + str(sol_id) + Notify_connector_gen + str(nom_emp))
@@ -139,8 +139,8 @@ def reg_solicitud(id_usr):
         tf.temp_file_finish(str(id_usr))
         bot.send_sticker(id_usr, st.s_smile)
         bot.send_message(id_usr, Sol_end, reply_markup=keyboard1)
-        notify_rh_so(id_sol, nom_emp)
-        notify_sup_so(id_sol, encargado, nom_emp)
+        notify_rh_so(id_sol, nom_emp, id_usr)
+        notify_sup_so(id_sol, encargado, nom_emp, id_usr)
     except Exception as e0:
         bot.send_message(id_usr, Error_gen, reply_markup=keyboard1)
         bot.send_message(CHAT_LOGGER, "Error Generado en " + str(reg_solicitud.__name__) + " " + str(e0) +
