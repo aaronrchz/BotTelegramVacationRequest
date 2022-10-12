@@ -91,6 +91,12 @@ Admin_sol_bienv_err = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, 
                                                                     "en Grober, puedes levantar una usando el " \
                                                                     "comando /solicitarvacaciones " + \
                       u'\U0001F64B\U0000200D\U00002640\U0000FE0F'
+Admin_sol_bplus = u'\U0001F469\U0000200D\U0001F4BB' + "¡Entendido! puedo ver que están siguientes solicitudes " \
+                                                      "generadas y pendientes , presiona en la que quieras " \
+                                                      "administrar : "
+Admin_sol_bperr = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, pero parece que no hay solicitudes " \
+                                                                    "pendientes para responder "  + \
+                                                                    u'\U0001F64B\U0000200D\U00002640\U0000FE0F'
 Notify_connector_gen = " Generada por: "
 Notify_rh_sol_t1 = "¡Hola " + RH_NAME + "! Hay una solicitud de vacaciones nueva con ID : "
 Notify_rh_sol_t2 = "Aún no ha sido autorizada por su supervisor, pero la puedes revisar y dar tu visto bueno para" \
@@ -99,6 +105,8 @@ Notify_sup_sol_t0 = "¡Hola "
 Notify_sup_sol_t1 = "! Hay una solicitud de vacaciones nueva con ID : "
 Notify_sup_sol_t2 = "Aún no ha sido autorizada por recursos humanos, pero la puedes revisar y dar tu visto bueno para" \
                    " que solo tenga que ser autorizada por recursos humanos, ¿Quieres revisarlo ahora?"
+Sol_snooze = "Bien, Recuerda que puedes usar el comando /responder para ver y administrar todas las solicitudes que " \
+             "necesiten tu aprobación "
 Sol_auth_allow_start = "¡Perfecto, iniciemos, veamos...."
 Sol_auth_allow_already = "¡Parece ser que la otra parte ya la autorizó! sigamos..."
 Sol_auth_allow_finish_rh = "¡Listo! ha quedado autorizada de tu parte, solo hay que esperar al supervisor"

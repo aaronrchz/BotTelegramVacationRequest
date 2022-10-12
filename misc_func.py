@@ -5,6 +5,65 @@ import pyodbc
 import datetime
 import temp_file_handler as tf
 import stickers as st
+from custom_classes import RequestStatus
+
+
+def query_get_admin_id(id_telegram):
+    query_get_telegram_id = "SELECT sup.id_supervisor FROM [GLSYS_WatchDog].dbo." \
+                            "[GLSYS_Supervisores_tl] AS sup " \
+                            "INNER JOIN [GLSYS_WatchDog].dbo.[GLSYS_Empleados_telegram] AS tel " \
+                            "ON sup.id_supervisor = tel.id_empleado WHERE tel.Telegram_chat_id = '" + str(id_telegram) \
+                            + "';"
+    conn_query = pyodbc.connect(FULL_CONNECTION_STR)
+    cursor_query = conn_query.cursor()
+    cursor_query.execute(query_get_telegram_id)
+    data = cursor_query.fetchone()
+    if data:
+        return int(data.id_supervisor)
+    else:
+        return 1
+
+
+def get_pending_requests(id_admin=0):
+    conn_req = pyodbc.connect(FULL_CONNECTION_STR)
+    cursor_req = conn_req.cursor()
+    if id_admin == 0:
+        query_req_pending = "SELECT v.id_solicitud, v.Fecha_solicitud, v.Fecha_inicio, v.Fecha_fin, " \
+                            "CONCAT(e.Nombres, ' '," \
+                            " e.ApellidoP) as Nombre_full FROM  [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] as v " \
+                            "INNER JOIN [GLSYS_WatchDog].dbo.[GLSYS_Empleados_telegram] AS e ON e.id_empleado = " \
+                            "v.id_empleado  WHERE v.Status = '" \
+                            + RequestStatus.STAT_PENDING_GEN + "' OR v.Status = '" + RequestStatus.STAT_APPROVED_RH + \
+                            "' OR v.Status = '" + RequestStatus.STAT_APPROVED_RH_CH + "' OR v.Status = '" + \
+                            RequestStatus.STAT_APPROVED_MAN + "' OR v.Status = '" + \
+                            RequestStatus.STAT_APPROVED_MAN_CH + "';"
+        cursor_req.execute(query_req_pending)
+        data = cursor_req.fetchall()
+        if data:
+            return data
+        else:
+            return 1
+    else:
+        user = query_get_admin_id(id_admin)
+        if not user == 1:
+            query_req_pending = "SELECT j.id_solicitud, j.Fecha_solicitud,  j.Fecha_inicio, j.Fecha_fin, " \
+                                "CONCAT(i.Nombres, ' ', " \
+                                "i.ApellidoP) as Nombre_full FROM [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl]  as j" \
+                                " INNER JOIN [GLSYS_WatchDog].dbo.[GLSYS_Empleados_telegram] AS i ON j.id_empleado = " \
+                                "i.id_empleado INNER JOIN [GLSYS_WatchDog].dbo.[GLSYS_Supervisores_tl] AS  s  " \
+                                "ON i.Encargado = s.id_supervisor WHERE i.Encargado = " + str(user) + \
+                                " AND (j.Status = '" + RequestStatus.STAT_PENDING_GEN + "' OR j.Status = '" + \
+                                RequestStatus.STAT_APPROVED_RH + "' OR j.Status = '" + \
+                                RequestStatus.STAT_APPROVED_RH_CH + "' OR j.Status = '" + \
+                                RequestStatus.STAT_APPROVED_MAN + "' OR j.Status = '" + \
+                                RequestStatus.STAT_APPROVED_MAN_CH + "');"
+            print(query_req_pending)
+            cursor_req.execute(query_req_pending)
+            data = cursor_req.fetchall()
+            if data:
+                return data
+            else:
+                return 1
 
 
 def notify_sup_so(sol_id, id_sup, nom_emp, id_emp_tel):

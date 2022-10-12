@@ -12,7 +12,7 @@ from custom_classes import RequestStatus
 def cmd_start(message):
     try:
         query3 = "SELECT Telegram_chat_id, Nombres FROM [GLSYS_WatchDog].dbo.[GLSYS_Empleados_telegram] WHERE " \
-                "Telegram_chat_id = '" + str(message.chat.id) + "';"
+                 "Telegram_chat_id = '" + str(message.chat.id) + "';"
         conn3 = pyodbc.connect(FULL_CONNECTION_STR)
         cursor3 = conn3.cursor()
         # time.sleep(1)
@@ -291,12 +291,59 @@ def hola_egg(message):
         print(e8)
 
 
+@bot.message_handler(commands=["responder"])
+def solicitudes_cmd(message):
+    try:
+        keyboard_sol = types.InlineKeyboardMarkup(row_width=1)
+        if not check_user(str(message.chat.id)):
+            bot.send_sticker(message.chat.id, st.s_nope)
+            bot.send_message(message.chat.id, usr_denied)
+            return False
+        if message.chat.id == RH_ID:
+            data = get_pending_requests()
+            if not data == 1:
+                for row in data:
+                    b_sol = types.InlineKeyboardButton("Solicitud de: " + str(row.Nombre_full) + " del día:  " +
+                                                       str(row.Fecha_solicitud), callback_data="Res_sol:rh;"
+                                                                                               + str(row.id_solicitud)
+                                                                                               + ";"
+                                                                                               + str(message.chat.id))
+                    keyboard_sol.add(b_sol)
+                bot_cancel = types.InlineKeyboardButton("Cambie de opinion, se cancela todo!!",
+                                                        callback_data="p_cancel")
+                keyboard_sol.add(bot_cancel)
+                bot.send_message(message.chat.id, Admin_sol_bplus, reply_markup=keyboard_sol)
+            else:
+                bot.send_message(message.chat.id, Admin_sol_bperr)
+        else:
+            data = get_pending_requests(message.chat.id)
+            if not data == 1 or data == -1:
+                for row in data:
+                    b_sol = types.InlineKeyboardButton("Solicitud de: " + str(row.Nombre_full) + " del día:  " +
+                                                       str(row.Fecha_solicitud), callback_data="Res_sol:sup;"
+                                                                                               + str(row.id_solicitud)
+                                                                                               + ";"
+                                                                                               + str(message.chat.id))
+                    keyboard_sol.add(b_sol)
+                bot_cancel = types.InlineKeyboardButton("Cambie de opinion, se cancela todo!!",
+                                                        callback_data="p_cancel")
+                keyboard_sol.add(bot_cancel)
+                bot.send_message(message.chat.id, Admin_sol_bplus, reply_markup=keyboard_sol)
+            else:
+                bot.send_message(message.chat.id, Admin_sol_bperr)
+    except Exception as e7:
+        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
+        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(solicitudes_cmd.__name__) + " " + str(e7) +
+                         "Para usuario ")
+        print(e7)
+
+
 @bot.message_handler(content_types=["text"])
 def text_received(message):
     try:
         if not message.text.startswith('/'):
             query4 = "SELECT Telegram_chat_id, Nombres FROM [GLSYS_WatchDog].dbo.[GLSYS_Empleados_telegram] WHERE " \
-                    "Telegram_chat_id = '" + str(message.chat.id) + "';"
+                     "Telegram_chat_id = '" + str(message.chat.id) + "';"
             conn4 = pyodbc.connect(FULL_CONNECTION_STR)
             cursor4 = conn4.cursor()
             # time.sleep(1)

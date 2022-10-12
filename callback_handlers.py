@@ -428,7 +428,7 @@ def res_sol_options(call: types.CallbackQuery):
                          "Fecha de solicitud: " + str(data.Fecha_solicitud) + "\n" +
                          "Fecha de inicio Solicitada: " + str(data.Fecha_inicio) + "\n" +
                          "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin) + "\n")
-        bot.send_message(usr_id,"¿Qué quieres hacer con esta solicitud?", reply_markup=confirmar_markup)
+        bot.send_message(usr_id, "¿Qué quieres hacer con esta solicitud?", reply_markup=confirmar_markup)
     except Exception as err:
         bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
         bot.send_message(CHAT_LOGGER, "Error Generado en " + str(res_sol_options.__name__) + " " + str(err) +
@@ -438,7 +438,9 @@ def res_sol_options(call: types.CallbackQuery):
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("res_snooze_sol"))
 def res_sol_snooze(call: types.CallbackQuery):
-    work_in_progress_callback(call.message.id, call.from_user.id)
+    bot.delete_message(call.from_user.id, call.message.id)
+    bot.send_sticker(call.from_user.id, st.s_like_cup)
+    bot.send_message(call.from_user.id, Sol_snooze)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("Allow_sol_c:"))
@@ -476,6 +478,7 @@ def res_sol_allow(call: types.CallbackQuery):
                 cursor_sol.execute(query_set)
                 cursor_sol.commit()
                 bot.send_message(call.from_user.id, Sol_auth_allow_finish_rh)
+                bot.send_message(ADMIN_ID, "Solicitud " + call_data_holder[1] + " Aprovada por RH")
                 bot.send_sticker(call_data_holder[2], st.s_like_cup)
                 bot.send_message(call_data_holder[2], Sol_notify_accepted + Sol_notify_accepted_rh + fecha_sol
                                  + Sol_notify_accepted_rh_1)
@@ -487,8 +490,8 @@ def res_sol_allow(call: types.CallbackQuery):
                 cursor_sol.commit()
                 bot.send_message(call.from_user.id, Sol_auth_allow_finish_sup)
                 bot.send_sticker(call_data_holder[2], st.s_like_cup)
-                bot.send_message(call_data_holder[2], Sol_notify_accepted + Sol_notify_accepted_rh + fecha_sol
-                                 + Sol_notify_accepted_rh_1)
+                bot.send_message(call_data_holder[2], Sol_notify_accepted + Sol_notify_accepted_sup + fecha_sol
+                                 + Sol_notify_accepted_sup_1)
             elif (status == RequestStatus.STAT_APPROVED_RH and call_data_holder[0] == "sup") \
                     or (status == RequestStatus.STAT_APPROVED_MAN and call_data_holder[0] == "rh"):
                 bot.send_message(call.from_user.id, Sol_auth_allow_already)
@@ -498,6 +501,7 @@ def res_sol_allow(call: types.CallbackQuery):
                 cursor_sol.execute(query_set)
                 cursor_sol.commit()
                 bot.send_message(call.from_user.id, Sol_auth_allow_finish_gen)
+                bot.send_message(RH_ID, "Solicitud " + call_data_holder[1] + " Aprovada por supervisor")
                 bot.send_sticker(call_data_holder[2], st.s_cheer_cup)
                 bot.send_message(call_data_holder[2], Sol_notify_accepted + Sol_notify_finish + fecha_sol
                                  + Sol_notify_accepted_finish)
