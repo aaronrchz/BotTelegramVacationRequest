@@ -8,6 +8,25 @@ import stickers as st
 from custom_classes import RequestStatus
 
 
+def chk_is_admin(id_telegram):
+    if not id_telegram == ADMIN_ID or id_telegram == RH_ID:
+        query_get_telegram_id = "SELECT sup.id_supervisor FROM [GLSYS_WatchDog].dbo." \
+                                "[GLSYS_Supervisores_tl] AS sup " \
+                                "INNER JOIN [GLSYS_WatchDog].dbo.[GLSYS_Empleados_telegram] AS tel " \
+                                "ON sup.id_supervisor = tel.id_empleado WHERE tel.Telegram_chat_id = '" + str(id_telegram) \
+                                + "';"
+        conn_query = pyodbc.connect(FULL_CONNECTION_STR)
+        cursor_query = conn_query.cursor()
+        cursor_query.execute(query_get_telegram_id)
+        data = cursor_query.fetchone()
+        if data:
+            return True
+        else:
+            return False
+    else:
+        return True
+
+
 def query_get_admin_id(id_telegram):
     query_get_telegram_id = "SELECT sup.id_supervisor FROM [GLSYS_WatchDog].dbo." \
                             "[GLSYS_Supervisores_tl] AS sup " \

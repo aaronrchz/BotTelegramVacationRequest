@@ -5,4 +5,4 @@ solicitudpendiente-para revisar o cancelar tu última solicitud pendiente de aut
 adminsolicitudes-para administrar tus solicitudes
 comentario-para enviar algún comentario al desarrollador
 reinicio-si hay algún error de comportamiento, puede usarlo para intentar arreglarlo (uselo con cuidado, solo reinicia datos temporales de procesos no finalizados)
-mas-ver más comandos
+admin-comandos para supervisores y rh

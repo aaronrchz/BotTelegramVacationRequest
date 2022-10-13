@@ -5,6 +5,7 @@ import pyodbc
 import datetime
 import temp_file_handler as tf
 import stickers as st
+from Exception_handler import *
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith(calendar_1_callback.prefix))
@@ -46,11 +47,8 @@ def callback_inline(call: types.CallbackQuery):
                 reply_markup=keyboard1
             )
             # print(f"{calendar_1_callback}: Cancellation")
-    except Exception as e10:
-        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(callback_inline.__name__) + " " + str(e10) +
-                         "Para usuario ")
-        print(e10)
+    except Exception as err:
+        exception_handler(str(err), callback_inline.__name__, call.from_user.id)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith(calendar_2_callback.prefix))
@@ -102,11 +100,8 @@ def callback_inline(call: types.CallbackQuery):
         # print(d2_y)
         # print(d2_m)
         # print(d2_d)
-    except Exception as e11:
-        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(callback_inline.__name__) + " " + str(e11) +
-                         "Para usuario ")
-        print(e11)
+    except Exception as err:
+        exception_handler(str(err), callback_inline.__name__, call.from_user.id)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("si_f"))
@@ -128,11 +123,8 @@ def confirmacion_fechas(call: types.CallbackQuery):
             msg = bot.send_message(call.from_user.id, Error_date)
             tf.temp_file_finish(str(call.from_user.id))
             solicitarvacaciones_cmd(msg)
-    except Exception as e12:
-        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(confirmacion_fechas.__name__) + " " + str(e12) +
-                         "Para usuario ")
-        print(e12)
+    except Exception as err:
+        exception_handler(str(err), confirmacion_fechas.__name__, call.from_user.id)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("no_f"))
@@ -143,11 +135,8 @@ def negacion_fechas(call: types.CallbackQuery):
         tf.temp_file_finish(str(call.from_user.id))
         msg = bot.send_message(call.from_user.id, "Bien empecemos de nuevo")
         solicitarvacaciones_cmd(msg)
-    except Exception as e13:
-        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(negacion_fechas.__name__) + " " + str(e13) +
-                         "Para usuario ")
-        print(e13)
+    except Exception as err:
+        exception_handler(str(err), negacion_fechas.__name__, call.from_user.id)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("si_d"))
@@ -161,11 +150,8 @@ def confirmacion_dias(call: types.CallbackQuery):
         b_cancel = types.InlineKeyboardButton("Cambie de opinion, se cancela todo!!", callback_data="p_cancel")
         confirmar_markup.add(b_si, b_no, b_cancel)
         bot.send_message(call.from_user.id, Sol_Rquest_mot, reply_markup=confirmar_markup)
-    except Exception as e15:
-        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(confirmacion_dias.__name__) + " " + str(e15) +
-                         "Para usuario ")
-        print(e15)
+    except Exception as err:
+        exception_handler(str(err), confirmacion_dias.__name__, call.from_user.id)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("no_d"))
@@ -179,11 +165,8 @@ def negacion_dias(call: types.CallbackQuery):
         rplymrkup = types.ForceReply()
         msg = bot.send_message(call.from_user.id, Sol_dias_pre, reply_markup=rplymrkup)
         bot.register_next_step_handler(msg, reg_dias)
-    except Exception as e16:
-        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(negacion_dias.__name__) + " " + str(e16) +
-                         "Para usuario ")
-        print(e16)
+    except Exception as err:
+        exception_handler(str(err), negacion_dias.__name__, call.from_user.id)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("si_pm"))
@@ -194,11 +177,8 @@ def pre_conf_motivo_af(call: types.CallbackQuery):
         rplymrkup = types.ForceReply()
         msg = bot.send_message(call.from_user.id, Sol_mot, reply_markup=rplymrkup)
         bot.register_next_step_handler(msg, motivo_reg)
-    except Exception as e21:
-        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(pre_conf_motivo_af.__name__) + " " + str(e21) +
-                         "Para usuario ")
-        print(e21)
+    except Exception as err:
+        exception_handler(str(err), pre_conf_motivo_af.__name__, call.from_user.id)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("no_pm"))
@@ -213,11 +193,8 @@ def pre_conf_motivo(call: types.CallbackQuery):
                          + "\nFecha de reincorporación: " + data_holder[2] + "\nRepresentando : " + data_holder[3] +
                          " días de vacaciones\n Por el motivo: " + data_holder[4])
         reg_solicitud(call.from_user.id)
-    except Exception as e18:
-        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(pre_conf_motivo.__name__) + " " + str(e18) +
-                         "Para usuario ")
-        print(e18)
+    except Exception as err:
+        exception_handler(str(err), pre_conf_motivo.__name__, call.from_user.id)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("si_m"))
@@ -231,11 +208,8 @@ def confirmacion_motivo(call: types.CallbackQuery):
                          + "\nFecha de reincorporación: " + data_holder[2] + "\nRepresentando : " + data_holder[3] +
                          " días de vacaciones\n Por el motivo: " + data_holder[4])
         reg_solicitud(call.from_user.id)
-    except Exception as e17:
-        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(confirmacion_motivo.__name__) + " " + str(e17) +
-                         "Para usuario ")
-        print(e17)
+    except Exception as err:
+        exception_handler(str(err), confirmacion_motivo.__name__, call.from_user.id)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("no_m"))
@@ -247,11 +221,8 @@ def negacion_motivo(call: types.CallbackQuery):
         tf.temp_last_data_eraser(str(call.from_user.id), DATA_DIVIDER)
         msg = bot.send_message(call.from_user.id, "Vale entonces escribe de nuevo el motivo", reply_markup=rplymrkup1)
         bot.register_next_step_handler(msg, motivo_reg)
-    except Exception as e17:
-        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(negacion_motivo.__name__) + " " + str(e17) +
-                         "Para usuario ")
-        print(e17)
+    except Exception as err:
+        exception_handler(str(err), negacion_motivo.__name__, call.from_user.id)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("p_cancel"))
@@ -262,11 +233,8 @@ def proceso_cancelado(call: types.CallbackQuery):
         tf.temp_file_finish(str(call.from_user.id))
         msg = bot.send_message(call.from_user.id, "Proceso Cancelado", reply_markup=keyboard1)
         text_received(msg)
-    except Exception as e18:
-        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(proceso_cancelado.__name__) + " " + str(e18) +
-                         "Para usuario ")
-        print(e18)
+    except Exception as err:
+        exception_handler(str(err), proceso_cancelado.__name__, call.from_user.id)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("si_spc"))
@@ -307,18 +275,18 @@ def cancelar_sol(call: types.CallbackQuery):
                     bot.send_message(call.from_user.id, Sol_c, reply_markup=keyboard1)
 
     except Exception as err:
-        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(cancelar_sol.__name__) + " " + str(err) +
-                         " Para usuario ")
-        print(err)
+        exception_handler(str(err), cancelar_sol.__name__, call.from_user.id)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("no_spc"))
 def cancelar_sol(call: types.CallbackQuery):
-    bot.send_chat_action(call.from_user.id, "typing")
-    bot.delete_message(call.from_user.id, call.message.id)
-    bot.send_message(call.from_user.id, Entendido, reply_markup=keyboard1)
-    bot.send_sticker(call.from_user.id, st.s_ok)
+    try:
+        bot.send_chat_action(call.from_user.id, "typing")
+        bot.delete_message(call.from_user.id, call.message.id)
+        bot.send_message(call.from_user.id, Entendido, reply_markup=keyboard1)
+        bot.send_sticker(call.from_user.id, st.s_ok)
+    except Exception as err:
+        exception_handler(str(err), cancelar_sol.__name__, call.from_user.id)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("Sol:"))
@@ -363,11 +331,11 @@ def admin_sol_options(call: types.CallbackQuery):
                 bot.send_message(usr_id, Placeholder)
             case RequestStatus.STAT_APPROVED_RH_CH:
                 bot.send_message(usr_id, Placeholder)
-            case RequestStatus.STAT_REG_GEN:
+            case RequestStatus.STAT_REJ_GEN:
                 bot.send_message(usr_id, Placeholder)
-            case RequestStatus.STAT_REG_RH:
+            case RequestStatus.STAT_REJ_RH:
                 bot.send_message(usr_id, Placeholder)
-            case RequestStatus.STAT_REG_MAN:
+            case RequestStatus.STAT_REJ_MAN:
                 bot.send_message(usr_id, Placeholder)
             case RequestStatus.STAT_CANCELED_BF_A:
                 bot.send_message(usr_id, Placeholder)
@@ -380,10 +348,7 @@ def admin_sol_options(call: types.CallbackQuery):
             case _:
                 bot.send_message(usr_id, Placeholder)
     except Exception as err:
-        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(admin_sol_options.__name__) + " " + str(err) +
-                         " Para usuario ")
-        print(err)
+        exception_handler(str(err), admin_sol_options.__name__, call.from_user.id)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("Res_sol:"))
@@ -430,24 +395,23 @@ def res_sol_options(call: types.CallbackQuery):
                          "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin) + "\n")
         bot.send_message(usr_id, "¿Qué quieres hacer con esta solicitud?", reply_markup=confirmar_markup)
     except Exception as err:
-        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(res_sol_options.__name__) + " " + str(err) +
-                         " Para usuario ")
-        print(err)
+        exception_handler(str(err), res_sol_options.__name__, call.from_user.id)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("res_snooze_sol"))
 def res_sol_snooze(call: types.CallbackQuery):
-    bot.delete_message(call.from_user.id, call.message.id)
-    bot.send_sticker(call.from_user.id, st.s_like_cup)
-    bot.send_message(call.from_user.id, Sol_snooze)
+    try:
+        bot.delete_message(call.from_user.id, call.message.id)
+        bot.send_sticker(call.from_user.id, st.s_like_cup)
+        bot.send_message(call.from_user.id, Sol_snooze)
+    except Exception as err:
+        exception_handler(str(err), res_sol_snooze.__name__, call.from_user.id)
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("Allow_sol_c:"))
 def res_sol_allow(call: types.CallbackQuery):
-    bot.delete_message(call.from_user.id, call.message.id)
     try:
-        print(call.data)
+        bot.delete_message(call.from_user.id, call.message.id)
         bot.send_message(call.from_user.id, Sol_auth_allow_start)
         call_data_raw = str(call.data)
         call_data_raw = call_data_raw.replace("Allow_sol_c:", "")
@@ -501,7 +465,7 @@ def res_sol_allow(call: types.CallbackQuery):
                 cursor_sol.execute(query_set)
                 cursor_sol.commit()
                 bot.send_message(call.from_user.id, Sol_auth_allow_finish_gen)
-                bot.send_message(RH_ID, "Solicitud " + call_data_holder[1] + " Aprovada por supervisor")
+                bot.send_message(RH_ID, "Solicitud " + call_data_holder[1] + " Aprovada")
                 bot.send_sticker(call_data_holder[2], st.s_cheer_cup)
                 bot.send_message(call_data_holder[2], Sol_notify_accepted + Sol_notify_finish + fecha_sol
                                  + Sol_notify_accepted_finish)
@@ -510,7 +474,77 @@ def res_sol_allow(call: types.CallbackQuery):
         cursor_sol.close()
         conn_sol.close()
     except Exception as err:
-        bot.send_message(call.from_user.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(res_sol_allow.__name__) + " " + str(err) +
-                         " Para usuario ")
-        print(err)
+        exception_handler(str(err), res_sol_allow.__name__, call.from_user.id)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("Deny_sol_c:"))
+def res_sol_deny(call: types.CallbackQuery):
+    try:
+        bot.delete_message(call.from_user.id, call.message.id)
+        bot.send_message(call.from_user.id, Sol_auth_reject_start)
+        call_data_raw = str(call.data)
+        call_data_raw = call_data_raw.replace("Deny_sol_c:", "")
+        call_data_holder = call_data_raw.split(";")
+        query_par = "SELECT Status, Fecha_solicitud FROM [GLSYS_Watchdog].dbo.[GLSYS_Vacaciones_tl] WHERE " \
+                    "id_solicitud = '" + call_data_holder[1] + "' "
+        if call_data_holder[0] == "rh":
+            query_where = "AND (Status = '" + RequestStatus.STAT_PENDING_GEN + "' OR  Status = '" + \
+                          RequestStatus.STAT_APPROVED_MAN + "' OR Status = '" + RequestStatus.STAT_APPROVED_MAN_CH + "');"
+        elif call_data_holder[0] == "sup":
+            query_where = "AND (Status = '" + RequestStatus.STAT_PENDING_GEN + "' OR  Status = '" + \
+                          RequestStatus.STAT_APPROVED_RH + "' OR Status = '" + RequestStatus.STAT_APPROVED_RH_CH + "');"
+        else:
+            query_where = " "
+        query = query_par + query_where
+        print(query)
+        conn_sol = pyodbc.connect(FULL_CONNECTION_STR)
+        cursor_sol = conn_sol.cursor()
+        cursor_sol.execute(query)
+        data = cursor_sol.fetchone()
+        if data:
+            print("There's data")
+            print(data)
+            status = data.Status
+            status = status.strip()
+            fecha_sol = str(data.Fecha_solicitud)
+            if status == RequestStatus.STAT_PENDING_GEN and call_data_holder[0] == "rh":
+                query_set = "UPDATE  [GLSYS_Watchdog].dbo.[GLSYS_Vacaciones_tl] SET Status  = '" + \
+                            RequestStatus.STAT_REJ_RH + "' WHERE id_solicitud = '" + call_data_holder[1] + "'"
+                print(query_set)
+                cursor_sol.execute(query_set)
+                cursor_sol.commit()
+                bot.send_message(call.from_user.id, Sol_auth_reject_finish_rh)
+                bot.send_message(ADMIN_ID, "Solicitud " + call_data_holder[1] + " denegada por RH")
+                bot.send_sticker(call_data_holder[2], st.s_confused_emoji)
+                bot.send_message(call_data_holder[2], Sol_notify_rejected + Sol_notify_rejected_rh + fecha_sol
+                                 + Sol_notify_rejected_rh_1)
+            elif status == RequestStatus.STAT_PENDING_GEN and call_data_holder[0] == "sup":
+                query_set = "UPDATE  [GLSYS_Watchdog].dbo.[GLSYS_Vacaciones_tl] SET Status  = '" + \
+                            RequestStatus.STAT_REJ_MAN + "' WHERE id_solicitud = '" + call_data_holder[1] + "'"
+                print(query_set)
+                cursor_sol.execute(query_set)
+                cursor_sol.commit()
+                bot.send_message(call.from_user.id, Sol_auth_reject_finish_sup)
+                bot.send_sticker(call_data_holder[2], st.s_confused_emoji)
+                bot.send_message(call_data_holder[2], Sol_notify_rejected + Sol_notify_rejected_sup + fecha_sol
+                                 + Sol_notify_rejected_sup_1)
+            elif (status == RequestStatus.STAT_APPROVED_RH and call_data_holder[0] == "sup") \
+                    or (status == RequestStatus.STAT_APPROVED_MAN and call_data_holder[0] == "rh"):
+                bot.send_message(call.from_user.id, Sol_auth_allow_already)
+                query_set = "UPDATE  [GLSYS_Watchdog].dbo.[GLSYS_Vacaciones_tl] SET Status  = '" + \
+                            RequestStatus.STAT_REJ_GEN + "' WHERE id_solicitud = '" + call_data_holder[1] + "'"
+                print(query_set)
+                cursor_sol.execute(query_set)
+                cursor_sol.commit()
+                bot.send_message(call.from_user.id, Sol_auth_reject_finish_gen)
+                bot.send_message(RH_ID, "Solicitud " + call_data_holder[1] + " Denegada")
+                bot.send_sticker(call_data_holder[2], st.s_confused_emoji)
+                bot.send_message(call_data_holder[2], Sol_notify_rejected + Sol_notify_finish + fecha_sol
+                                 + Sol_notify_rejected_finish)
+        else:
+            bot.send_message(call.from_user.id, "whuhappen", reply_markup=keyboard1)
+        cursor_sol.close()
+        conn_sol.close()
+    except Exception as err:
+        exception_handler(str(err), res_sol_deny.__name__, call.from_user.id)
+

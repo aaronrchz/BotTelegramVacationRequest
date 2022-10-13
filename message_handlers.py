@@ -6,6 +6,7 @@ import datetime
 import temp_file_handler as tf
 import stickers as st
 from custom_classes import RequestStatus
+from Exception_handler import *
 
 
 @bot.message_handler(commands=["start"])
@@ -29,10 +30,8 @@ def cmd_start(message):
             keyboard.add(button_phone)  # Add this button
             bot.send_sticker(message.chat.id, st.s_hi)
             bot.send_message(message.chat.id, Bienvenida_notreg, reply_markup=keyboard, parse_mode="html")
-    except Exception as e4:
-        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(cmd_start.__name__) + " " + str(e4) + "Para usuario ")
-        print(e4)
+    except Exception as err:
+        exception_handler(str(err), cmd_start.__name__, message.chat.id)
 
 
 @bot.message_handler(commands=["reinicio"])
@@ -48,10 +47,7 @@ def cmd_reinicio(message):
             bot.send_sticker(message.chat.id, st.s_nope)
             bot.send_message(message.chat.id, Error_pending, reply_markup=keyboard1)
     except Exception as err:
-        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(cmd_reinicio.__name__) + " " + str(err) +
-                         " Para usuario ")
-        print(err)
+        exception_handler(str(err), cmd_reinicio.__name__, message.chat.id)
 
 
 """"" Con filtro para una solicitud por usario
@@ -119,11 +115,8 @@ def solicitarvacaciones_cmd(message):
                 bot.send_message(message.chat.id, Error_pending, reply_markup=keyboard1)
         else:
             bot.send_message(message.chat.id, usr_denied)
-    except Exception as e4:
-        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(solicitarvacaciones_cmd.__name__) + " " + str(e4) +
-                         "Para usuario ")
-        print(e4)
+    except Exception as err:
+        exception_handler(str(err), solicitarvacaciones_cmd.__name__, message.chat.id)
 
 
 @bot.message_handler(commands=["consulta_dias"])
@@ -134,11 +127,8 @@ def consulta_dias_cmd(message):
         else:
             bot.send_sticker(message.chat.id, st.s_nope)
             bot.send_message(message.chat.id, usr_denied)
-    except Exception as e5:
-        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(consulta_dias_cmd.__name__) + " " + str(e5) +
-                         "Para usuario ")
-        print(e5)
+    except Exception as err:
+        exception_handler(str(err), consulta_dias_cmd.__name__, message.chat.id)
 
 
 @bot.message_handler(commands=["solicitudpendiente"])
@@ -207,12 +197,8 @@ def solicitudpendiente_cmd(message):
             bot.send_chat_action(message.chat.id, "typing")
             bot.send_sticker(message.chat.id, st.s_nope)
             bot.send_message(message.chat.id, usr_denied)
-    except Exception as e5:
-        bot.send_chat_action(message.chat.id, "typing")
-        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(solicitudpendiente_cmd.__name__) + " " + str(e5) +
-                         "Para usuario ")
-        print(e5)
+    except Exception as err:
+        exception_handler(str(err), solicitudpendiente_cmd.__name__, message.chat.id)
 
 
 @bot.message_handler(commands=["adminsolicitudes"])
@@ -253,11 +239,8 @@ def adminsolicitudes_cmd(message):
         else:
             bot.send_sticker(message.chat.id, st.s_nope)
             bot.send_message(message.chat.id, usr_denied)
-    except Exception as e6:
-        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(adminsolicitudes_cmd.__name__) + " " + str(e6) +
-                         "Para usuario ")
-        print(e6)
+    except Exception as err:
+        exception_handler(str(err), adminsolicitudes_cmd.__name__, message.chat.id)
 
 
 @bot.message_handler(commands=["comentario"])
@@ -272,11 +255,8 @@ def comentario_cmd(message):
         else:
             bot.send_sticker(message.chat.id, st.s_nope)
             bot.send_message(message.chat.id, usr_denied)
-    except Exception as e7:
-        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(comentario_cmd.__name__) + " " + str(e7) +
-                         "Para usuario ")
-        print(e7)
+    except Exception as err:
+        exception_handler(str(err), comentario_cmd.__name__, message.chat.id)
 
 
 @bot.message_handler(commands=["hola"])
@@ -285,10 +265,8 @@ def hola_egg(message):
         bot.send_chat_action(message.chat.id, "record_voice")
         bot.send_sticker(message.chat.id, st.s_egg_hi)
         bot.send_audio(chat_id=message.chat.id, audio=open("./Resources/Hola.mp3", "rb"), caption="Hola")
-    except Exception as e8:
-        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(hola_egg.__name__) + " " + str(e8) + "Para usuario ")
-        print(e8)
+    except Exception as err:
+        exception_handler(str(err), hola_egg.__name__, message.chat.id)
 
 
 @bot.message_handler(commands=["responder"])
@@ -331,11 +309,51 @@ def solicitudes_cmd(message):
                 bot.send_message(message.chat.id, Admin_sol_bplus, reply_markup=keyboard_sol)
             else:
                 bot.send_message(message.chat.id, Admin_sol_bperr)
-    except Exception as e7:
-        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(solicitudes_cmd.__name__) + " " + str(e7) +
-                         "Para usuario ")
-        print(e7)
+    except Exception as err:
+        exception_handler(str(err), solicitudes_cmd.__name__, message.chat.id)
+
+
+@bot.message_handler(commands=["admin"])
+def admin_cmd(message):
+    try:
+        if not check_user(str(message.chat.id)):
+            bot.send_sticker(message.chat.id, st.s_nope)
+            bot.send_message(message.chat.id, usr_denied + "Not_reg")
+            return False
+        if not chk_is_admin(message.chat.id):
+            bot.send_sticker(message.chat.id, st.s_nope)
+            bot.send_message(message.chat.id, usr_denied + "Not_admin")
+            return False
+        if message.chat.id == RH_ID:
+            bot.send_message(message.chat.id, Admin_checkout, reply_markup=markup)
+            keyboard_admin = types.ReplyKeyboardMarkup(row_width=2, resize_keyboard=True)
+            button1 = types.KeyboardButton(text='/vacaciones-otro')
+            button2 = types.KeyboardButton(text='/responder')
+            button3 = types.KeyboardButton(text='/anuncio')
+            button4 = types.KeyboardButton(text='/regresar_principal')
+            keyboard_admin.add(button1, button2, button3, button4)
+            bot.send_message(message.chat.id, Admin_menu_welcome_rh, reply_markup=keyboard_admin)
+        elif message.chat.id == ADMIN_ID:
+            bot.send_message(message.chat.id, Admin_checkout, reply_markup=markup)
+            keyboard_admin = types.ReplyKeyboardMarkup(row_width=2, resize_keyboard=True)
+            button1 = types.KeyboardButton(text='/vacaciones-otro')
+            button2 = types.KeyboardButton(text='/responder')
+            button3 = types.KeyboardButton(text='/anuncio')
+            button4 = types.KeyboardButton(text='/regresar_principal')
+            button5 = types.KeyboardButton(text='/sleep')
+            button6 = types.KeyboardButton(text='/takedown')
+            keyboard_admin.add(button1, button2, button3, button4, button6, button5)
+            bot.send_message(message.chat.id, Admin_menu_welcome_superuser, reply_markup=keyboard_admin)
+        else:
+            bot.send_message(message.chat.id, Admin_checkout, reply_markup=markup)
+            keyboard_admin = types.ReplyKeyboardMarkup(row_width=2, resize_keyboard=True)
+            button4 = types.KeyboardButton(text='/regresar_principal')
+            button1 = types.KeyboardButton(text='/vacaciones-otro')
+            button2 = types.KeyboardButton(text='/responder')
+            keyboard_admin.add(button1, button2, button4)
+            bot.send_message(message.chat.id, Admin_menu_welcome_sup, reply_markup=keyboard_admin)
+    except Exception as err:
+        exception_handler(str(err), text_received.__name__, message.chat.id)
 
 
 @bot.message_handler(content_types=["text"])
@@ -359,11 +377,8 @@ def text_received(message):
                 bot.send_message(message.chat.id, Bienvenida_alt, reply_markup=markup)
             cursor4.close()
             conn4.close()
-    except Exception as e8:
-        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(text_received.__name__) + " " + str(e8) +
-                         "Para usuario ")
-        print(e8)
+    except Exception as err:
+        exception_handler(str(err), text_received.__name__, message.chat.id)
 
 
 @bot.message_handler(content_types=["contact"])
@@ -371,8 +386,5 @@ def contact_received(message):
     try:
         bot.send_chat_action(message.chat.id, "typing")
         reg_contact(message)
-    except Exception as e9:
-        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(contact_received.__name__) + " " + str(e9) +
-                         "Para usuario ")
-        print(e9)
+    except Exception as err:
+        exception_handler(str(err), contact_received.__name__, message.chat.id)

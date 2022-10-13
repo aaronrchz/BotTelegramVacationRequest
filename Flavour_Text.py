@@ -107,7 +107,7 @@ Notify_sup_sol_t2 = "Aún no ha sido autorizada por recursos humanos, pero la pu
                    " que solo tenga que ser autorizada por recursos humanos, ¿Quieres revisarlo ahora?"
 Sol_snooze = "Bien, Recuerda que puedes usar el comando /responder para ver y administrar todas las solicitudes que " \
              "necesiten tu aprobación "
-Sol_auth_allow_start = "¡Perfecto, iniciemos, veamos...."
+Sol_auth_allow_start = "¡Perfecto!, iniciemos, veamos...."
 Sol_auth_allow_already = "¡Parece ser que la otra parte ya la autorizó! sigamos..."
 Sol_auth_allow_finish_rh = "¡Listo! ha quedado autorizada de tu parte, solo hay que esperar al supervisor"
 Sol_auth_allow_finish_sup = "¡Listo! ha quedado autorizada de tu parte, solo hay que esperar a RH"
@@ -119,3 +119,29 @@ Sol_notify_accepted_rh_1 = " Solo falta que tu supervisor lo haga!"
 Sol_notify_accepted_sup_1 = " Solo falta que RH lo haga!"
 Sol_notify_finish = "Tu solicitud levantada el día: "
 Sol_notify_accepted_finish = " ¡Ha sido Completamente autorizada!"
+Admin_checkout = "Puedo ver que eres admin " + u'\U0001F60E' + " perfecto entonces podemos proceder..."
+Admin_menu_welcome_sup = "Estos son los comandos disponibles para los supervisores y gerentes\n usa /responder, para " \
+                         "responder solicitudes pendientes o\n usa /vacaciones-otro para levantar una solicitud a " \
+                         "otra persona"
+Admin_menu_welcome_rh = "Estos son los comandos disponibles para RH \n usa /responder, para " \
+                         "responder solicitudes pendientes o\n usa /vacaciones-otro para levantar una solicitud a " \
+                         "otra persona\n o usa /anuncio para mandar algún anuncio a todos los registrados en mi lista" \
+                        " de contactos " + u'\U0001F92D' + "(personas que se han registrado con Rebbeca)"
+Admin_menu_welcome_superuser = "Estos son los comandos disponibles para RH \n usa /responder, para " \
+                         "responder solicitudes pendientes o\n usa /vacaciones-otro para levantar una solicitud a " \
+                         "otra persona\n o usa /anuncio para mandar algún anuncio a todos los registrados en mi lista" \
+                         " de contactos " + u'\U0001F92D' + "(personas que se han registrado con Rebbeca)\n" \
+                         "/sleep Para activar el timer de suspension de servicio\n/takedown para inhabilitar a un " \
+                                                            "usuario"
+Sol_auth_reject_finish_gen = "¡Listo! ha quedado denegada, ¡le notificaré al solicitante!"
+Sol_auth_reject_start = "¡Perfecto!, iniciemos, veamos...."
+Sol_auth_reject_already = "¡Parece ser que la otra parte ya la negó! sigamos..."
+Sol_auth_reject_finish_rh = "¡Listo! se ha quedado denegado de tu parte, ya no podrá ser autorizada por el supervisor"
+Sol_auth_reject_finish_sup = "¡Listo! se ha quedado denegado de tu parte, ya no podrá ser autorizada por el RH"
+Sol_notify_rejected = "Hola, lamento informarte que,"
+Sol_notify_rejected_rh = " Parace ser que RH ha denegado tu solicitud levantada el día: "
+Sol_notify_rejected_sup = " Parace ser que tu supervisor ha denegado tu solicitud levantada el día: "
+Sol_notify_rejected_rh_1 = " Para mas información debes consultar con ellos directamente"
+Sol_notify_rejected_sup_1 = " Para mas información debes consultar con ellos directamente"
+Sol_notify_rejected_finish = " Ha sido denegada aunque una de las dos partes la autorizara, para mas información" \
+                             " consulta con RH y/o tu supervisor"
