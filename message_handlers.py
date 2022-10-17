@@ -327,7 +327,7 @@ def admin_cmd(message):
         if message.chat.id == RH_ID:
             bot.send_message(message.chat.id, Admin_checkout, reply_markup=markup)
             keyboard_admin = types.ReplyKeyboardMarkup(row_width=2, resize_keyboard=True)
-            button1 = types.KeyboardButton(text='/vacaciones-otro')
+            button1 = types.KeyboardButton(text='/vacacionesotro')
             button2 = types.KeyboardButton(text='/responder')
             button3 = types.KeyboardButton(text='/anuncio')
             button4 = types.KeyboardButton(text='/regresar_principal')
@@ -336,7 +336,7 @@ def admin_cmd(message):
         elif message.chat.id == ADMIN_ID:
             bot.send_message(message.chat.id, Admin_checkout, reply_markup=markup)
             keyboard_admin = types.ReplyKeyboardMarkup(row_width=2, resize_keyboard=True)
-            button1 = types.KeyboardButton(text='/vacaciones-otro')
+            button1 = types.KeyboardButton(text='/vacacionesotro')
             button2 = types.KeyboardButton(text='/responder')
             button3 = types.KeyboardButton(text='/anuncio')
             button4 = types.KeyboardButton(text='/regresar_principal')
@@ -348,12 +348,34 @@ def admin_cmd(message):
             bot.send_message(message.chat.id, Admin_checkout, reply_markup=markup)
             keyboard_admin = types.ReplyKeyboardMarkup(row_width=2, resize_keyboard=True)
             button4 = types.KeyboardButton(text='/regresar_principal')
-            button1 = types.KeyboardButton(text='/vacaciones-otro')
+            button1 = types.KeyboardButton(text='/vacacionesotro')
             button2 = types.KeyboardButton(text='/responder')
             keyboard_admin.add(button1, button2, button4)
             bot.send_message(message.chat.id, Admin_menu_welcome_sup, reply_markup=keyboard_admin)
     except Exception as err:
         exception_handler(str(err), text_received.__name__, message.chat.id)
+
+
+@bot.message_handler(commands=["vacacionesotro"])
+def vacaciones_otro_cmd(message):
+    try:
+        if not check_user(str(message.chat.id)):
+            bot.send_sticker(message.chat.id, st.s_nope)
+            bot.send_message(message.chat.id, usr_denied + "Not_reg")
+            return False
+        if not chk_is_admin(message.chat.id):
+            bot.send_sticker(message.chat.id, st.s_nope)
+            bot.send_message(message.chat.id, usr_denied + "Not_admin")
+            return False
+        confirmar = types.InlineKeyboardMarkup(row_width=2)
+        button_si = types.InlineKeyboardButton(text="Si :D", callback_data="si_o_name:")
+        button_no = types.InlineKeyboardButton(text="Nope :/", callback_data="no_o_name:")
+        button_cancel = types.InlineKeyboardButton(text="Cambie de opinion, se cancela todo!!",
+                                                   callback_data="p_cancel")
+        confirmar.add(button_no, button_si, button_cancel)
+        bot.send_message(message.chat.id, "id_emp?", reply_markup=confirmar)
+    except Exception as err:
+        exception_handler(str(err), vacaciones_otro_cmd.__name__, message.chat.id)
 
 
 @bot.message_handler(content_types=["text"])

@@ -128,7 +128,7 @@ Admin_menu_welcome_rh = "Estos son los comandos disponibles para RH \n usa /resp
                          "otra persona\n o usa /anuncio para mandar algún anuncio a todos los registrados en mi lista" \
                         " de contactos " + u'\U0001F92D' + "(personas que se han registrado con Rebbeca)"
 Admin_menu_welcome_superuser = "Estos son los comandos disponibles para RH \n usa /responder, para " \
-                         "responder solicitudes pendientes o\n usa /vacaciones-otro para levantar una solicitud a " \
+                         "responder solicitudes pendientes o\n usa /vacacionesotro para levantar una solicitud a " \
                          "otra persona\n o usa /anuncio para mandar algún anuncio a todos los registrados en mi lista" \
                          " de contactos " + u'\U0001F92D' + "(personas que se han registrado con Rebbeca)\n" \
                          "/sleep Para activar el timer de suspension de servicio\n/takedown para inhabilitar a un " \

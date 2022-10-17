@@ -316,3 +316,13 @@ def reg_contact(message):
         bot.send_message(CHAT_LOGGER, "Error Generado en " + str(reg_contact.__name__) + " " + str(e3) +
                          "Para usuario ")
         print(e3)
+
+
+def get_emp_data(message):
+    bot.send_message(CHAT_LOGGER, "GOTTEM")
+    print(message.chat.id)
+
+
+def data_lookup(message):
+    bot.send_message(CHAT_LOGGER, "NOGOTTEM")
+    print(message.chat.id)

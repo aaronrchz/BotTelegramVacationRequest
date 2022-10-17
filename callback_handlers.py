@@ -548,3 +548,19 @@ def res_sol_deny(call: types.CallbackQuery):
     except Exception as err:
         exception_handler(str(err), res_sol_deny.__name__, call.from_user.id)
 
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("si_o_name:"))
+def id_emp_known(call: types.CallbackQuery):
+    try:
+        msg = bot.send_message(call.from_user.id, "id_emp", reply_markup=types.ForceReply())
+        bot.register_next_step_handler(msg, get_emp_data)
+    except Exception as err:
+        exception_handler(str(err), id_emp_known.__name__, call.from_user.id)
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("no_o_name"))
+def id_emp_unknown(call: types.CallbackQuery):
+    try:
+        msg = bot.send_message(call.from_user.id, "id_emp", reply_markup=types.ForceReply())
+        bot.register_next_step_handler(msg, data_lookup)
+    except Exception as err:
+        exception_handler(str(err), id_emp_known.__name__, call.from_user.id
