@@ -1,6 +1,5 @@
 from message_handlers import *
 from custom_classes import RequestStatus
-from telebot import types
 import pyodbc
 import datetime
 import temp_file_handler as tf
@@ -489,7 +488,8 @@ def res_sol_deny(call: types.CallbackQuery):
                     "id_solicitud = '" + call_data_holder[1] + "' "
         if call_data_holder[0] == "rh":
             query_where = "AND (Status = '" + RequestStatus.STAT_PENDING_GEN + "' OR  Status = '" + \
-                          RequestStatus.STAT_APPROVED_MAN + "' OR Status = '" + RequestStatus.STAT_APPROVED_MAN_CH + "');"
+                          RequestStatus.STAT_APPROVED_MAN + "' OR Status = '" + RequestStatus.STAT_APPROVED_MAN_CH + \
+                          "');"
         elif call_data_holder[0] == "sup":
             query_where = "AND (Status = '" + RequestStatus.STAT_PENDING_GEN + "' OR  Status = '" + \
                           RequestStatus.STAT_APPROVED_RH + "' OR Status = '" + RequestStatus.STAT_APPROVED_RH_CH + "');"
@@ -552,15 +552,63 @@ def res_sol_deny(call: types.CallbackQuery):
 @bot.callback_query_handler(func=lambda call: call.data.startswith("si_o_name:"))
 def id_emp_known(call: types.CallbackQuery):
     try:
-        msg = bot.send_message(call.from_user.id, "id_emp", reply_markup=types.ForceReply())
+        bot.delete_message(call.from_user.id, call.message.id)
+        msg = bot.send_message(call.from_user.id, Sol_o_req_id_emp_2, reply_markup=types.ForceReply())
         bot.register_next_step_handler(msg, get_emp_data)
     except Exception as err:
         exception_handler(str(err), id_emp_known.__name__, call.from_user.id)
 
+
 @bot.callback_query_handler(func=lambda call: call.data.startswith("no_o_name"))
 def id_emp_unknown(call: types.CallbackQuery):
     try:
-        msg = bot.send_message(call.from_user.id, "id_emp", reply_markup=types.ForceReply())
+        bot.delete_message(call.from_user.id, call.message.id)
+        msg = bot.send_message(call.from_user.id, Sol_o_req_nom_emp, reply_markup=types.ForceReply())
         bot.register_next_step_handler(msg, data_lookup)
     except Exception as err:
-        exception_handler(str(err), id_emp_known.__name__, call.from_user.id
+        exception_handler(str(err), id_emp_known.__name__, call.from_user.id)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("sol_o_id_emp:"))
+def id_emp_found(call: types.CallbackQuery):
+    try:
+        data = call.data
+        data.replace("sol_o_id_emp:", "")
+        bot.delete_message(call.from_user.id, call.message.id)
+        bot.send_chat_action(call.from_user.id, "typing")
+        bot.send_message(call.from_user.id, Sol_inicio, reply_markup=markup)
+        tf.temp_data_setup(data, call.from_user.id)
+        now = datetime.datetime.now()  # Get the current date
+        bot.send_message(
+            call.from_user.id,
+            "Elige una Fecha",
+            reply_markup=calendar.create_calendar(
+                name=calendar_1_callback.prefix,
+                year=now.year,
+                month=now.month,  # Specify the NAME of your calendar
+            ),
+        )
+    except Exception as err:
+        exception_handler(str(err), id_emp_found.__name__, call.from_user.id)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("retry_id_search"))
+def retry_search_id(call: types.CallbackQuery):
+    try:
+        mrkp = types.ForceReply()
+        bot.delete_message(call.from_user.id, call.message.id)
+        msg = bot.send_message(call.from_user.id, Sol_o_lookup_retry, reply_markup=mrkp)
+        bot.register_next_step_handler(msg, data_lookup)
+    except Exception as err:
+        exception_handler(str(err), retry_search_id.__name__, call.from_user.id)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("retry_data_search"))
+def retry_search_data(call: types.CallbackQuery):
+    try:
+        mrkp = types.ForceReply()
+        bot.delete_message(call.from_user.id, call.message.id)
+        msg = bot.send_message(call.from_user.id, Sol_o_lookup_retry_2, reply_markup=mrkp)
+        bot.register_next_step_handler(msg, get_emp_data)
+    except Exception as err:
+        exception_handler(str(err), retry_search_id.__name__, call.from_user.id)

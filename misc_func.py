@@ -6,6 +6,8 @@ import datetime
 import temp_file_handler as tf
 import stickers as st
 from custom_classes import RequestStatus
+import re
+import unidecode
 
 
 def chk_is_admin(id_telegram):
@@ -13,8 +15,8 @@ def chk_is_admin(id_telegram):
         query_get_telegram_id = "SELECT sup.id_supervisor FROM [GLSYS_WatchDog].dbo." \
                                 "[GLSYS_Supervisores_tl] AS sup " \
                                 "INNER JOIN [GLSYS_WatchDog].dbo.[GLSYS_Empleados_telegram] AS tel " \
-                                "ON sup.id_supervisor = tel.id_empleado WHERE tel.Telegram_chat_id = '" + str(id_telegram) \
-                                + "';"
+                                "ON sup.id_supervisor = tel.id_empleado WHERE tel.Telegram_chat_id = '" + \
+                                str(id_telegram) + "';"
         conn_query = pyodbc.connect(FULL_CONNECTION_STR)
         cursor_query = conn_query.cursor()
         cursor_query.execute(query_get_telegram_id)
@@ -198,9 +200,14 @@ def reg_solicitud(id_usr):
         conn1 = pyodbc.connect(FULL_CONNECTION_STR)
         cursor1 = conn1.cursor()
         # time.sleep(1)
-        query1 = "SELECT id_empleado, Nombres, ApellidoP, ApellidoM, Encargado FROM [GLSYS_WatchDog].dbo." \
-                 "[GLSYS_Empleados_telegram] WHERE Telegram_chat_id = " \
-            "'" + str(id_usr) + "';"
+        if len(data_container[0]) > 4:
+            query1 = "SELECT id_empleado, Nombres, ApellidoP, ApellidoM, Encargado FROM [GLSYS_WatchDog].dbo." \
+                     "[GLSYS_Empleados_telegram] WHERE Telegram_chat_id = " \
+                "'" + str(id_usr) + "';"
+        else:
+            query1 = "SELECT id_empleado, Nombres, ApellidoP, ApellidoM, Encargado FROM [GLSYS_WatchDog].dbo." \
+                     "[GLSYS_Empleados_telegram] WHERE id_empleado = " \
+                     "'" + str(data_container[0]) + "';"
         cursor1.execute(query1)
         emp_id = cursor1.fetchone()
         nom_emp = str(emp_id.Nombres) + " " + str(emp_id.ApellidoP) + " " + str(emp_id.ApellidoM)
@@ -319,10 +326,74 @@ def reg_contact(message):
 
 
 def get_emp_data(message):
-    bot.send_message(CHAT_LOGGER, "GOTTEM")
+    if message.text.isdigit():
+        if not tf.temp_file_exist(str(message.chat.id)):
+            conn_query = pyodbc.connect(FULL_CONNECTION_STR)
+            cursor_emp = conn_query.cursor()
+            query = "SELECT CONCAT(Nombres, ' ', ApellidoP) as [Name] FROM [GLSYS_WatchDog].dbo." \
+                    "[GLSYS_Empleados_telegram] WHERE id_empleado = " + message.text + ";"
+            print(query)
+            cursor_emp.execute(query)
+            data = cursor_emp.fetchone()
+            if not data:
+                mrkp = types.InlineKeyboardMarkup(row_width=1)
+                b = types.InlineKeyboardButton("Si :/", callback_data="retry_data_search")
+                b_c = types.InlineKeyboardButton("No :P", callback_data="p_cancel")
+                mrkp.add(b, b_c)
+                bot.send_chat_action(message.chat.id, "typing")
+                bot.send_message(message.chat.id, Sol_o_req_no_emp_f, reply_markup=mrkp)
+                return False
+            bot.send_chat_action(message.chat.id, "typing")
+            bot.send_message(message.chat.id, data.Name)
+            bot.send_chat_action(message.chat.id, "typing")
+            bot.send_message(message.chat.id, Sol_inicio, reply_markup=markup)
+            # data_holder.insert(0, str(message.chat.id))
+            tf.temp_data_setup(message.text, message.chat.id)
+            now = datetime.datetime.now()  # Get the current date
+            bot.send_message(
+                message.chat.id,
+                "Elige una Fecha",
+                reply_markup=calendar.create_calendar(
+                    name=calendar_1_callback.prefix,
+                    year=now.year,
+                    month=now.month,  # Specify the NAME of your calendar
+                ),
+            )
+    else:
+        rplymrk = types.ForceReply()
+        msg = bot.send_message(message.chat.id, "no_num", reply_markup=rplymrk)
+        bot.register_next_step_handler(msg, get_emp_data)
     print(message.chat.id)
 
 
 def data_lookup(message):
-    bot.send_message(CHAT_LOGGER, "NOGOTTEM")
-    print(message.chat.id)
+    mrkp = types.InlineKeyboardMarkup(row_width=1)
+    conn_query = pyodbc.connect(FULL_CONNECTION_STR)
+    cursor_query = conn_query.cursor()
+    names = char_makeup(str(message.text))
+    query_get = "SELECT Id_empleado, CONCAT(Nombres, ' ', ApellidoP) as [Name] FROM [GLSYS_WatchDog].dbo." \
+                "[GLSYS_Empleados_telegram] WHERE Nombres LIKE '%" + names + "%' OR  ApellidoP LIKE '%" + \
+                names + "%' OR ApellidoM LIKE '%" + names + "%'"
+    print(query_get)
+    cursor_query.execute(query_get)
+    data = cursor_query.fetchall()
+    if data:
+        for item in data:
+            b = types.InlineKeyboardButton(item.Name, callback_data="sol_o_id_emp:" + str(item.Id_empleado))
+            mrkp.add(b)
+        b = types.InlineKeyboardButton("No es ninguno", callback_data="retry_id_search")
+        b_c = types.InlineKeyboardButton("Cambié de opinion, se cancela todo !!!!", callback_data="p_cancel")
+        mrkp.add(b, b_c)
+        bot.send_message(message.chat.id, Sol_o_req_emp_f, reply_markup=mrkp)
+    else:
+        b = types.InlineKeyboardButton("Si :/", callback_data="retry_id_search")
+        b_c = types.InlineKeyboardButton("No :P", callback_data="p_cancel")
+        mrkp.add(b, b_c)
+        bot.send_message(message.chat.id, Sol_o_req_no_emp_f, reply_markup=mrkp)
+
+
+def char_makeup(data):
+    new_data = re.sub('([A-Z]{1})', r'\1', data[0]).upper()
+    new_data = new_data + re.sub('([A-Z]{1})', r'\1', data[1: len(data)]).lower()
+    new_data = unidecode.unidecode(new_data)
+    return new_data

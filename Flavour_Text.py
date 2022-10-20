@@ -145,3 +145,13 @@ Sol_notify_rejected_rh_1 = " Para mas información debes consultar con ellos dir
 Sol_notify_rejected_sup_1 = " Para mas información debes consultar con ellos directamente"
 Sol_notify_rejected_finish = " Ha sido denegada aunque una de las dos partes la autorizara, para mas información" \
                              " consulta con RH y/o tu supervisor"
+Sol_o_req_id_emp = "¡Ok!, ¿sabes el id de empleado de la persona que necesita la solicitud? "
+Sol_o_req_nom_emp = "¡Ok!, vamos a buscarlo, usando una sola palabra, escribe el nombre, apellido paterno o apellido " \
+                    "materno de la persona, (solo uno de los 3) "
+Sol_o_req_no_emp_f = "Lo siento, no encontré ningún registro, ¿quieres intentar de nuevo?"
+Sol_o_req_emp_f = "Estos son los registros que encontré, elige uno por favor o selecciona la opción de 'no es " \
+                  "ninguno' para intentar de nuevo"
+Sol_o_lookup_retry = "Bien, vuelve a escribir el nombre o apellido de la persona, recuerda usar una sola palabra"
+Sol_o_lookup_retry_2 = "Bien, vuelve a escribir el id"
+Sol_o_req_id_emp_2 = "¡Perfecto! Escribe el id del empleado"
+

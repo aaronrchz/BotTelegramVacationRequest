@@ -1,6 +1,4 @@
 from misc_func import *
-from bot_setup import *
-from telebot import types
 import pyodbc
 import datetime
 import temp_file_handler as tf
@@ -373,7 +371,7 @@ def vacaciones_otro_cmd(message):
         button_cancel = types.InlineKeyboardButton(text="Cambie de opinion, se cancela todo!!",
                                                    callback_data="p_cancel")
         confirmar.add(button_no, button_si, button_cancel)
-        bot.send_message(message.chat.id, "id_emp?", reply_markup=confirmar)
+        bot.send_message(message.chat.id, Sol_o_req_id_emp, reply_markup=confirmar)
     except Exception as err:
         exception_handler(str(err), vacaciones_otro_cmd.__name__, message.chat.id)
 

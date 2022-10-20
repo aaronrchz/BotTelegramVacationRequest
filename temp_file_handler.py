@@ -2,9 +2,11 @@ import os
 from config import *
 
 
-def temp_data_setup(data):
+def temp_data_setup(data, data_trigger='default'):
     try:
-        filename = "./tempdata/" + str(data) + ".txt"
+        if data_trigger == 'default':
+            data_trigger = data
+        filename = "./tempdata/" + str(data_trigger) + ".txt"
         if os.path.exists(filename):
             os.remove(filename)
         os.makedirs(os.path.dirname(filename), exist_ok=True)
