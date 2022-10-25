@@ -612,3 +612,51 @@ def retry_search_data(call: types.CallbackQuery):
         bot.register_next_step_handler(msg, get_emp_data)
     except Exception as err:
         exception_handler(str(err), retry_search_id.__name__, call.from_user.id)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("msg_diff:"))
+def send_message_without_photo(call: types.CallbackQuery):
+    try:
+        bot.delete_message(call.from_user.id, call.message.id)
+        bot.send_message(call.from_user.id, "Sending...")
+        send_all(str(call.from_user.id))
+        bot.send_message(call.from_user.id, "Sent to all")
+    except Exception as err:
+        exception_handler(str(err), send_message_without_photo.__name__, call.from_user.id)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("msg_p_photo:"))
+def get_photo_message(call: types.CallbackQuery):
+    try:
+        bot.delete_message(call.from_user.id, call.message.id)
+        #data = str(call.data)
+        #data.replace("msg_p_photo:", "")
+        #tf.temp_file_message(str(call.from_user.id), data)
+        msg = bot.send_message(call.from_user.id, "send photo")
+        bot.register_next_step_handler(msg, get_photo_id)
+    except Exception as err:
+        exception_handler(str(err), get_photo_message.__name__, call.from_user.id)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("p_data:"))
+def send_diffusion(call: types.CallbackQuery):
+    try:
+        bot.delete_message(call.from_user.id, call.message.id)
+        bot.send_message(call.from_user.id, "Sending...")
+        send_all(str(call.from_user.id), True)
+        bot.send_message(call.from_user.id, "Sent to all")
+    except Exception as err:
+        exception_handler(str(err), send_diffusion.__name__, call.from_user.id)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith("p_retry:"))
+def retry_photo(call: types.CallbackQuery):
+    try:
+        bot.delete_message(call.from_user.id, call.message.id)
+        msg = bot.send_message(call.from_user.id, "retry, photo")
+        tf.temp_last_data_eraser(str(call.from_user.id), DATA_DIVIDER)
+        bot.send_chat_action(call.from_user.id, "typing")
+        tf.temp_last_data_eraser(str(call.from_user.id), DATA_DIVIDER)
+        bot.register_next_step_handler(msg, get_photo_id)
+    except Exception as err:
+        exception_handler(str(err),retry_photo.__name__, call.from_user.id)

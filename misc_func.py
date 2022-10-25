@@ -397,3 +397,53 @@ def char_makeup(data):
     new_data = new_data + re.sub('([A-Z]{1})', r'\1', data[1: len(data)]).lower()
     new_data = unidecode.unidecode(new_data)
     return new_data
+
+
+def send_all(message_id, w_photo=False):
+    file = open("./tempdata/" + str(message_id) + ".txt", "r")
+    data = str(file.read())
+    file.close()
+    data.replace("msg_p_photo:", "")
+    data_holder = data.split(DATA_DIVIDER)
+    data = data_holder[0]
+    photo_id = data_holder[1]
+    photo_caption = data_holder[2]
+    now = datetime.datetime.now()
+    for item in reg_users:
+        # bot.send_message(item, "(TEST) nuevo aviso el : " + str(now) + " : " + data)
+        bot.send_message(CHAT_LOGGER, "(TEST) nuevo aviso el : " + str(now) + " : " + data)
+        if w_photo:
+            # bot.send_photo(item, photo_id, photo_caption)
+            bot.send_photo(CHAT_LOGGER, photo_id, photo_caption)
+    tf.temp_file_finish(message_id)
+
+
+def store_msg(message):
+    mrkp = types.InlineKeyboardMarkup(row_width=2)
+    tf.temp_file_message(str(message.chat.id), message.text)
+    b_no = types.InlineKeyboardButton("¡nah!", callback_data="msg_diff:")
+    b_si = types.InlineKeyboardButton("¡Si!", callback_data="msg_p_photo:")
+    b_cancel = types.InlineKeyboardButton("¡Cambie de opinion, se cancela todo!", callback_data="p_cancel")
+    mrkp.add(b_si, b_no, b_cancel)
+    bot.send_message(message.chat.id, "photo?", reply_markup=mrkp)
+
+
+def get_photo_id(message):
+    photo_data = message.photo
+    if message.caption is None:
+        caption = "Imagen Adjunta"
+    else:
+        caption = str(message.caption)
+    if photo_data is not None:
+        bot.send_message(message.chat.id, "is photo")
+        mrkp = types.InlineKeyboardMarkup(row_width=2)
+        b_1 = types.InlineKeyboardButton("Si", callback_data="p_data:")
+        tf.temp_data_writer(str(message.chat.id), str(message.photo[-1].file_id), DATA_DIVIDER)
+        tf.temp_data_writer(str(message.chat.id), caption, DATA_DIVIDER)
+        b_2 = types.InlineKeyboardButton("No", callback_data="p_retry:")
+        b_cancel = types.InlineKeyboardButton("Cancelar", callback_data="p_cancel")
+        mrkp.add(b_1, b_2, b_cancel)
+        bot.send_message(message.chat.id, "confirm?", reply_markup=mrkp)
+    else:
+        msg = bot.send_message(message.chat.id, "is not photo, try again")
+        bot.register_next_step_handler(msg, get_photo_id)

@@ -311,6 +311,16 @@ def solicitudes_cmd(message):
         exception_handler(str(err), solicitudes_cmd.__name__, message.chat.id)
 
 
+@bot.message_handler(commands=["anuncio"])
+def anuncio_cmd(message):
+    try:
+        mrkp = types.ForceReply()
+        bot.send_message(message.chat.id, "data?", reply_markup=mrkp)
+        bot.register_next_step_handler(message, store_msg)
+    except Exception as err:
+        exception_handler(str(err), anuncio_cmd.__name__, message.chat.id)
+
+
 @bot.message_handler(commands=["admin"])
 def admin_cmd(message):
     try:

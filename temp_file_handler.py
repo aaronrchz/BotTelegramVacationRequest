@@ -47,6 +47,7 @@ def temp_last_data_eraser(name, delimitator):
         pos = 0
         flags_pos = []
         existing_data = str(file.read())
+        existing_data = existing_data.strip(delimitator)
         file.close()
         for c in existing_data:
             if c == delimitator:
@@ -88,3 +89,17 @@ def temp_file_exist(name):
             return False
     except Exception as e:
         print(e)
+
+
+def temp_file_message(usr_id, data):
+    try:
+        filename = "./tempdata/" + str(usr_id) + ".txt"
+        if os.path.exists(filename):
+            os.remove(filename)
+        os.makedirs(os.path.dirname(filename), exist_ok=True)
+        with open(filename, "w") as file:
+            file.write(str(data) + DATA_DIVIDER)
+    except Exception as e:
+        print(e)
+    finally:
+        file.close()
