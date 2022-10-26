@@ -314,8 +314,16 @@ def solicitudes_cmd(message):
 @bot.message_handler(commands=["anuncio"])
 def anuncio_cmd(message):
     try:
+        if not check_user(str(message.chat.id)):
+            bot.send_sticker(message.chat.id, st.s_nope)
+            bot.send_message(message.chat.id, usr_denied + "Not_reg")
+            return False
+        if not chk_is_admin(message.chat.id):
+            bot.send_sticker(message.chat.id, st.s_nope)
+            bot.send_message(message.chat.id, usr_denied + "Not_admin")
+            return False
         mrkp = types.ForceReply()
-        bot.send_message(message.chat.id, "data?", reply_markup=mrkp)
+        bot.send_message(message.chat.id, An_welcome, reply_markup=mrkp)
         bot.register_next_step_handler(message, store_msg)
     except Exception as err:
         exception_handler(str(err), anuncio_cmd.__name__, message.chat.id)

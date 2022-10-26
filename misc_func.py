@@ -406,15 +406,14 @@ def send_all(message_id, w_photo=False):
     data.replace("msg_p_photo:", "")
     data_holder = data.split(DATA_DIVIDER)
     data = data_holder[0]
-    photo_id = data_holder[1]
-    photo_caption = data_holder[2]
     now = datetime.datetime.now()
+    name = get_emp_name(str(message_id))
     for item in reg_users:
-        # bot.send_message(item, "(TEST) nuevo aviso el : " + str(now) + " : " + data)
-        bot.send_message(CHAT_LOGGER, "(TEST) nuevo aviso el : " + str(now) + " : " + data)
+        bot.send_message(item, An_Flavour_1 + name + An_Flavour_2 + str(now) + An_Flavour_3 + data)
         if w_photo:
-            # bot.send_photo(item, photo_id, photo_caption)
-            bot.send_photo(CHAT_LOGGER, photo_id, photo_caption)
+            photo_id = data_holder[1]
+            photo_caption = data_holder[2]
+            bot.send_photo(item, photo_id, photo_caption)
     tf.temp_file_finish(message_id)
 
 
@@ -425,7 +424,7 @@ def store_msg(message):
     b_si = types.InlineKeyboardButton("¡Si!", callback_data="msg_p_photo:")
     b_cancel = types.InlineKeyboardButton("¡Cambie de opinion, se cancela todo!", callback_data="p_cancel")
     mrkp.add(b_si, b_no, b_cancel)
-    bot.send_message(message.chat.id, "photo?", reply_markup=mrkp)
+    bot.send_message(message.chat.id, An_add_p, reply_markup=mrkp)
 
 
 def get_photo_id(message):
@@ -435,7 +434,6 @@ def get_photo_id(message):
     else:
         caption = str(message.caption)
     if photo_data is not None:
-        bot.send_message(message.chat.id, "is photo")
         mrkp = types.InlineKeyboardMarkup(row_width=2)
         b_1 = types.InlineKeyboardButton("Si", callback_data="p_data:")
         tf.temp_data_writer(str(message.chat.id), str(message.photo[-1].file_id), DATA_DIVIDER)
@@ -443,7 +441,21 @@ def get_photo_id(message):
         b_2 = types.InlineKeyboardButton("No", callback_data="p_retry:")
         b_cancel = types.InlineKeyboardButton("Cancelar", callback_data="p_cancel")
         mrkp.add(b_1, b_2, b_cancel)
-        bot.send_message(message.chat.id, "confirm?", reply_markup=mrkp)
+        bot.send_message(message.chat.id, An_ph_got, reply_markup=mrkp)
     else:
-        msg = bot.send_message(message.chat.id, "is not photo, try again")
+        msg = bot.send_message(message.chat.id, An_err_ph)
         bot.register_next_step_handler(msg, get_photo_id)
+
+
+def get_emp_name(id_emp):
+    conn_query = pyodbc.connect(FULL_CONNECTION_STR)
+    cursor_emp = conn_query.cursor()
+    query = "SELECT CONCAT(Nombres, ' ', ApellidoP) as [Name] FROM [GLSYS_WatchDog].dbo." \
+            "[GLSYS_Empleados_telegram] WHERE  Telegram_chat_id = '" + id_emp + "';"
+    print(query)
+    cursor_emp.execute(query)
+    data = cursor_emp.fetchone()
+    if data:
+        return str(data.Name)
+    else:
+        return "Jane John Doe"

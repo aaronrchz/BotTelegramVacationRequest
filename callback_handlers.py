@@ -618,9 +618,9 @@ def retry_search_data(call: types.CallbackQuery):
 def send_message_without_photo(call: types.CallbackQuery):
     try:
         bot.delete_message(call.from_user.id, call.message.id)
-        bot.send_message(call.from_user.id, "Sending...")
+        bot.send_message(call.from_user.id, An_sending)
         send_all(str(call.from_user.id))
-        bot.send_message(call.from_user.id, "Sent to all")
+        bot.send_message(call.from_user.id, An_sent)
     except Exception as err:
         exception_handler(str(err), send_message_without_photo.__name__, call.from_user.id)
 
@@ -632,7 +632,7 @@ def get_photo_message(call: types.CallbackQuery):
         #data = str(call.data)
         #data.replace("msg_p_photo:", "")
         #tf.temp_file_message(str(call.from_user.id), data)
-        msg = bot.send_message(call.from_user.id, "send photo")
+        msg = bot.send_message(call.from_user.id, An_get_ph)
         bot.register_next_step_handler(msg, get_photo_id)
     except Exception as err:
         exception_handler(str(err), get_photo_message.__name__, call.from_user.id)
@@ -642,9 +642,9 @@ def get_photo_message(call: types.CallbackQuery):
 def send_diffusion(call: types.CallbackQuery):
     try:
         bot.delete_message(call.from_user.id, call.message.id)
-        bot.send_message(call.from_user.id, "Sending...")
+        bot.send_message(call.from_user.id, An_sending)
         send_all(str(call.from_user.id), True)
-        bot.send_message(call.from_user.id, "Sent to all")
+        bot.send_message(call.from_user.id, An_sent)
     except Exception as err:
         exception_handler(str(err), send_diffusion.__name__, call.from_user.id)
 
@@ -653,7 +653,7 @@ def send_diffusion(call: types.CallbackQuery):
 def retry_photo(call: types.CallbackQuery):
     try:
         bot.delete_message(call.from_user.id, call.message.id)
-        msg = bot.send_message(call.from_user.id, "retry, photo")
+        msg = bot.send_message(call.from_user.id, An_get_ph_rt)
         tf.temp_last_data_eraser(str(call.from_user.id), DATA_DIVIDER)
         bot.send_chat_action(call.from_user.id, "typing")
         tf.temp_last_data_eraser(str(call.from_user.id), DATA_DIVIDER)

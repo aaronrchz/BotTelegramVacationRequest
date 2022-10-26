@@ -155,3 +155,17 @@ Sol_o_lookup_retry = "Bien, vuelve a escribir el nombre o apellido de la persona
 Sol_o_lookup_retry_2 = "Bien, vuelve a escribir el id"
 Sol_o_req_id_emp_2 = "¡Perfecto! Escribe el id del empleado"
 
+An_welcome = "¡Entendido!, veamos... ¿cuál es el anuncio que quieres hacer? Escríbelo en la parte de abajo tal y como" \
+             "quieres que sea visto por los demás" + u'\U0001F4DC'
+An_add_p = "¡Anotado!, ahora... ¿quieres acompañar el anuncio de alguna imagen? si seleccionas (No) procederé a " \
+           "difundir el anuncio" + u'\U0001F304'
+An_get_ph = "¡Perfecto!, Enviame la imagen que quieres adjuntar" + u'\U0001F30C'
+An_get_ph_rt = "Vale, Enviame la nueva imagen que quieres adjuntar" + u'\U0001F30C'
+An_err_ph = "Lo siento, pero lo que mandaste no es una foto, intenta de nuevo"
+An_ph_got = "Listo, confirma que la foto sea la correcta, si es asi presiona Si y procederé a difundir el anuncio, o " \
+            "presiona No para reenviar la foto."
+An_sending = "Estoy difundiendo el mensaje, por favor espera..."
+An_sent = "¡El anuncio ha sido difundido!"
+An_Flavour_1 = u'\U0001F4E3' + "Nuevo Anuncio\n" + u'\U0001F50E' + " Proveniente de: "
+An_Flavour_2 = "\n" + u'\U0001F4C5' + " Con fecha de: "
+An_Flavour_3 = "\nMensaje:\n"
