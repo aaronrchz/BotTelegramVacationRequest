@@ -1,3 +1,14 @@
+# Proyecto Rebecca ####################################
+# Empresa: GroberLeón
+# Hecho por: yourstrully
+# Departamento de sistemas.
+# 31/01/2022
+#######################################################
+
+# main.py ############################################
+# Archivo principal de inicio de programa, se obtienen todos los chats registrados en la base de datos para después
+# iniciar la escucha del bot, en un hilo aparte.
+
 from callback_handlers import *
 import threading
 import pyodbc

@@ -1,4 +1,7 @@
-
+# config.py #########################################################
+# Constantes de uso esencial para el programa entre ellos, configuración para la escritura de datos en la BD asi como
+# la configuración de la conexión a la misma. Asimismo el token de conexión al bot y los datos de los chats del logger,
+# admin y RH
 # Gen_config #########
 TELEGRAM_TOKEN = "5773814759:AAHjB2Cld7UAVFYfXKpeF-7Bs3Fwr1WSkaA"
 ADMIN_ID = 5101134335

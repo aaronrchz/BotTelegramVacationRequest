@@ -56,11 +56,11 @@ Error_command = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, usaste
                                                               "solictó una respuesta con botones, solo selecciona " \
                                                               "cancelar o continua desde ahi"
 Error_gen = u'\U0001F916' + "Error inesperado"
-Error_pending = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, parece que tienes una solicitud pendiente, " \
-                                                              "antes de levantar otra tienes que esperar a que te" \
-                                                              " autoricen o rechacen la anterior, puedes consultar tu" \
-                                                              " solicitud pendiente usando el comando " \
-                                                              "/solicitudpendiente"
+Error_limit = u'\U0001F645\U0000200D\U00002640\U0000FE0F' + "Lo siento, parece que llegaste al limite de solicitudes" \
+                                                              " pendientes, antes de levantar otra tienes que esperar" \
+                                                              " a que te autoricen o rechacen las anteriores, puedes " \
+                                                              "consultar tus solicitudes pendientes usando el " \
+                                                              "comando /solicitudpendiente"
 Sol_pending_1 = u'\U0001F481\U0000200D\U00002640\U0000FE0F' + "¡Encontré que tienes solicitudes pendientes! la última" \
                                                               " es la siguiente"
 Sol_pending_2 = "No podría decirte en cuanto tiempo tendría respuesta  " + \
@@ -124,7 +124,7 @@ Admin_menu_welcome_sup = "Estos son los comandos disponibles para los supervisor
                          "responder solicitudes pendientes o\n usa /vacaciones-otro para levantar una solicitud a " \
                          "otra persona"
 Admin_menu_welcome_rh = "Estos son los comandos disponibles para RH \n usa /responder, para " \
-                         "responder solicitudes pendientes o\n usa /vacaciones-otro para levantar una solicitud a " \
+                         "responder solicitudes pendientes o\n usa /vacacionesotro para levantar una solicitud a " \
                          "otra persona\n o usa /anuncio para mandar algún anuncio a todos los registrados en mi lista" \
                         " de contactos " + u'\U0001F92D' + "(personas que se han registrado con Rebbeca)"
 Admin_menu_welcome_superuser = "Estos son los comandos disponibles para RH \n usa /responder, para " \

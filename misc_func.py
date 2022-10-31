@@ -50,8 +50,8 @@ def get_pending_requests(id_admin=0):
     cursor_req = conn_req.cursor()
     if id_admin == 0:
         query_req_pending = "SELECT v.id_solicitud, v.Fecha_solicitud, v.Fecha_inicio, v.Fecha_fin, " \
-                            "CONCAT(e.Nombres, ' '," \
-                            " e.ApellidoP) as Nombre_full FROM  [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] as v " \
+                            "CONCAT(e.Nombres, ' ', e.ApellidoP) as Nombre_full, e.Telegram_chat_id, e.Id_empleado" \
+                            " FROM  [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] as v " \
                             "INNER JOIN [GLSYS_WatchDog].dbo.[GLSYS_Empleados_telegram] AS e ON e.id_empleado = " \
                             "v.id_empleado  WHERE v.Status = '" \
                             + RequestStatus.STAT_PENDING_GEN + "' OR v.Status = '" + RequestStatus.STAT_APPROVED_RH + \
@@ -177,11 +177,17 @@ def check_pending(id_usr):
         query7 = "SELECT id_solicitud FROM [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] WHERE id_solicitud like'"\
                  + str(id_usr) + "%' AND Status = 'P';"
         cursor7.execute(query7)
-        row7 = cursor7.fetchone()
+        row7 = cursor7.fetchall()
         cursor7.close()
         conn7.close()
+        count = 0
         if row7:
-            return True
+            for item in row7:
+                count = count + 1
+            if count >= 3:
+                return True
+            else:
+                return False
         else:
             return False
     except Exception as e19:
@@ -199,7 +205,6 @@ def reg_solicitud(id_usr):
         id_sol = str(id_usr) + str(now.year)+str(now.month)+str(now.day)+str(now.hour)+str(now.minute)+str(now.second)
         conn1 = pyodbc.connect(FULL_CONNECTION_STR)
         cursor1 = conn1.cursor()
-        # time.sleep(1)
         if len(data_container[0]) > 4:
             query1 = "SELECT id_empleado, Nombres, ApellidoP, ApellidoM, Encargado FROM [GLSYS_WatchDog].dbo." \
                      "[GLSYS_Empleados_telegram] WHERE Telegram_chat_id = " \
@@ -246,7 +251,6 @@ def check_user(uuid):
 
 
 def motivo_reg(message):
-    #    data_holder.insert(3, message.text
     try:
         if len(str(message.text)) < 543:
             tf.temp_data_writer(str(message.chat.id), str(message.text), DATA_CONTAINER_END)
@@ -272,7 +276,6 @@ def motivo_reg(message):
 def sqlquery(query2):
     conn2 = pyodbc.connect(FULL_CONNECTION_STR)
     cursor2 = conn2.cursor()
-    # time.sleep(1)
     cursor2.execute(query2)
     cursor2.commit()
     cursor2.close()
@@ -291,7 +294,6 @@ def reg_contact(message):
                  + number + "';"
         conn2 = pyodbc.connect(FULL_CONNECTION_STR)
         cursor2 = conn2.cursor()
-        # time.sleep(1)
         cursor2.execute(query2)
         row1 = cursor2.fetchone()
         if row1:
@@ -302,7 +304,6 @@ def reg_contact(message):
                 query2 = "Update [GLSYS_WatchDog].dbo.[GLSYS_Empleados_telegram] SET Telegram_chat_id = '" \
                          + str(message.chat.id) + "', Telegram_user_id='" + str(message.contact.user_id) + \
                         "' WHERE Teléfono = '" + number + "';"
-                # print(query)
                 cursor2.execute(query2)
                 bot.send_message(message.chat.id, "Lo siento, me faltaban algunos datos tuyos, pero todo está "
                                                   "resuelto ahora " + u'\U0001F481\U0000200D\U00002640\U0000FE0F',
@@ -330,7 +331,7 @@ def get_emp_data(message):
         if not tf.temp_file_exist(str(message.chat.id)):
             conn_query = pyodbc.connect(FULL_CONNECTION_STR)
             cursor_emp = conn_query.cursor()
-            query = "SELECT CONCAT(Nombres, ' ', ApellidoP) as [Name] FROM [GLSYS_WatchDog].dbo." \
+            query = "SELECT CONCAT(Nombres, ' ', ApellidoP) as [Name], Id_empleado FROM [GLSYS_WatchDog].dbo." \
                     "[GLSYS_Empleados_telegram] WHERE id_empleado = " + message.text + ";"
             print(query)
             cursor_emp.execute(query)
@@ -347,16 +348,16 @@ def get_emp_data(message):
             bot.send_message(message.chat.id, data.Name)
             bot.send_chat_action(message.chat.id, "typing")
             bot.send_message(message.chat.id, Sol_inicio, reply_markup=markup)
-            # data_holder.insert(0, str(message.chat.id))
             tf.temp_data_setup(message.text, message.chat.id)
-            now = datetime.datetime.now()  # Get the current date
+            register_temp_id(str(message.chat.id), str(data.Id_empleado))
+            now = datetime.datetime.now()
             bot.send_message(
                 message.chat.id,
                 "Elige una Fecha",
                 reply_markup=calendar.create_calendar(
                     name=calendar_1_callback.prefix,
                     year=now.year,
-                    month=now.month,  # Specify the NAME of your calendar
+                    month=now.month,
                 ),
             )
     else:
@@ -459,3 +460,34 @@ def get_emp_name(id_emp):
         return str(data.Name)
     else:
         return "Jane John Doe"
+
+
+def register_temp_id(id_chat, id_emp):
+    try:
+        query_es = "INSERT INTO [GLSYS_WatchDog].dbo.[GLSYS_Temp_chats] VALUES (" + id_emp + ",'" + id_chat + "')"
+        print(query_es)
+        conn_es = pyodbc.connect(FULL_CONNECTION_STR)
+        cursor_es = conn_es.cursor()
+        cursor_es.execute(query_es)
+        cursor_es.commit()
+    except Exception as err:
+        print(err)
+        query_es = "UPDATE [GLSYS_WatchDog].dbo.[GLSYS_Temp_chats] SET Temp_chat_id = '" + id_chat + "' WHERE Id_emp " \
+                                                                                                     "= " + id_emp + ";"
+        print(query_es)
+        conn_es = pyodbc.connect(FULL_CONNECTION_STR)
+        cursor_es = conn_es.cursor()
+        cursor_es.execute(query_es)
+        cursor_es.commit()
+
+
+def get_temp_chat(id_emp):
+    query = "SELECT Temp_chat_id from [GLSYS_WatchDog].dbo.[GLSYS_Temp_chats] WHERE id_emp = " + id_emp + ";"
+    conn_get = pyodbc.connect(FULL_CONNECTION_STR)
+    cursor_get = conn_get.cursor()
+    cursor_get.execute(query)
+    data = cursor_get.fetchone()
+    if data:
+        return str(data.Temp_chat_id)
+    else:
+        return str(CHAT_LOGGER)

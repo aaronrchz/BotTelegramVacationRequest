@@ -16,7 +16,6 @@ def temp_data_setup(data, data_trigger='default'):
         print(e)
     finally:
         file.close()
-        # print(str(data) + ".txt created")
 
 
 def temp_data_writer(name, data, delimitator):

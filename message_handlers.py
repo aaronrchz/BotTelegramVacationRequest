@@ -1,3 +1,7 @@
+#  message_handlers.py ####################################
+# manejadores de todos los mensajes recibidos por el bot, comandos y texto en general, no sé manejan los archivos
+# recibidos con excepción de un callback especificos
+
 from misc_func import *
 import pyodbc
 import datetime
@@ -43,12 +47,11 @@ def cmd_reinicio(message):
                 bot.send_message(message.chat.id, Reinicio_nn, reply_markup=keyboard1)
         else:
             bot.send_sticker(message.chat.id, st.s_nope)
-            bot.send_message(message.chat.id, Error_pending, reply_markup=keyboard1)
+            bot.send_message(message.chat.id, Error_limit, reply_markup=keyboard1)
     except Exception as err:
         exception_handler(str(err), cmd_reinicio.__name__, message.chat.id)
 
 
-""""" Con filtro para una solicitud por usario
 @bot.message_handler(commands=["solicitarvacaciones"])
 def solicitarvacaciones_cmd(message):
     try:
@@ -57,52 +60,15 @@ def solicitarvacaciones_cmd(message):
                 if not tf.temp_file_exist(str(message.chat.id)):
                     bot.send_chat_action(message.chat.id, "typing")
                     bot.send_message(message.chat.id, Sol_inicio, reply_markup=markup)
-                    # data_holder.insert(0, str(message.chat.id))
                     tf.temp_data_setup(str(message.chat.id))
-                    now = datetime.datetime.now()  # Get the current date
+                    now = datetime.datetime.now()
                     bot.send_message(
                         message.chat.id,
                         "Elige una Fecha",
                         reply_markup=calendar.create_calendar(
                             name=calendar_1_callback.prefix,
                             year=now.year,
-                            month=now.month,  # Specify the NAME of your calendar
-                        ),
-                    )
-                else:
-                    bot.send_chat_action(message.chat.id, "typing")
-                    bot.send_message(message.chat.id, Error_commnad)
-            else:
-                bot.send_sticker(message.chat.id, st.s_nope)
-                bot.send_message(message.chat.id, Error_pending, reply_markup=keyboard1)
-        else:
-            bot.send_message(message.chat.id, usr_denied)
-    except Exception as e4:
-        bot.send_message(message.chat.id, Error_gen, reply_markup=keyboard1)
-        bot.send_message(CHAT_LOGGER, "Error Generado en " + str(solicitarvacaciones_cmd.__name__) + " " + str(e4) +
-                         "Para usuario ")
-        print(e4)
-"""
-
-
-@bot.message_handler(commands=["solicitarvacaciones"])
-def solicitarvacaciones_cmd(message):
-    try:
-        if check_user(str(message.chat.id)):
-            if not check_pending(str(message.chat.id)):
-                if not tf.temp_file_exist(str(message.chat.id)):
-                    bot.send_chat_action(message.chat.id, "typing")
-                    bot.send_message(message.chat.id, Sol_inicio, reply_markup=markup)
-                    # data_holder.insert(0, str(message.chat.id))
-                    tf.temp_data_setup(str(message.chat.id))
-                    now = datetime.datetime.now()  # Get the current date
-                    bot.send_message(
-                        message.chat.id,
-                        "Elige una Fecha",
-                        reply_markup=calendar.create_calendar(
-                            name=calendar_1_callback.prefix,
-                            year=now.year,
-                            month=now.month,  # Specify the NAME of your calendar
+                            month=now.month,
                         ),
                     )
                 else:
@@ -110,7 +76,7 @@ def solicitarvacaciones_cmd(message):
                     bot.send_message(message.chat.id, Error_command)
             else:
                 bot.send_sticker(message.chat.id, st.s_nope)
-                bot.send_message(message.chat.id, Error_pending, reply_markup=keyboard1)
+                bot.send_message(message.chat.id, Error_limit, reply_markup=keyboard1)
         else:
             bot.send_message(message.chat.id, usr_denied)
     except Exception as err:
@@ -143,7 +109,6 @@ def solicitudpendiente_cmd(message):
                      RequestStatus.STAT_APPROVED_MAN_CH + "';"
             cursor8.execute(query7)
             row8 = cursor8.fetchone()
-            # print(row8)
             cursor8.close()
             conn8.close()
             if row8:
@@ -209,7 +174,6 @@ def adminsolicitudes_cmd(message):
                         "FORMAT(Fecha_inicio,'dd/MM/yyyy') as Fecha_inicio , FORMAT(Fecha_fin,'dd/MM/yyyy') as " \
                         "Fecha_fin, Motivo FROM [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] WHERE id_solicitud like'" \
                         + str(message.chat.id) + "%' ORDER BY Fecha_solicitud DESC"
-            # print(query_sol)
             keyboard_sol = types.InlineKeyboardMarkup(row_width=1)
             cursor_sol.execute(query_sol)
             data = cursor_sol.fetchall()
@@ -279,11 +243,15 @@ def solicitudes_cmd(message):
             data = get_pending_requests()
             if not data == 1:
                 for row in data:
+                    if row.Telegram_chat_id is None:
+                        chat_id = get_temp_chat(str(row.Id_empleado))
+                    else:
+                        chat_id = str(row.Telegram_chat_id)
                     b_sol = types.InlineKeyboardButton("Solicitud de: " + str(row.Nombre_full) + " del día:  " +
                                                        str(row.Fecha_solicitud), callback_data="Res_sol:rh;"
                                                                                                + str(row.id_solicitud)
                                                                                                + ";"
-                                                                                               + str(message.chat.id))
+                                                                                               + chat_id)
                     keyboard_sol.add(b_sol)
                 bot_cancel = types.InlineKeyboardButton("Cambie de opinion, se cancela todo!!",
                                                         callback_data="p_cancel")
@@ -402,7 +370,6 @@ def text_received(message):
                      "Telegram_chat_id = '" + str(message.chat.id) + "';"
             conn4 = pyodbc.connect(FULL_CONNECTION_STR)
             cursor4 = conn4.cursor()
-            # time.sleep(1)
             cursor4.execute(query4)
             row3 = cursor4.fetchone()
             if row3:

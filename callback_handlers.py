@@ -1,3 +1,6 @@
+# callback_handlers.py ##################################
+# manejadores  de los callbacks dados al bot en los comandos del chat, además de los procesos subsecuentes en los cuales
+# se incluyen dos o más callbacks
 from message_handlers import *
 from custom_classes import RequestStatus
 import pyodbc
@@ -12,9 +15,7 @@ def callback_inline(call: types.CallbackQuery):
     try:
         bot.send_chat_action(call.from_user.id, "typing")
         now = datetime.datetime.now()
-        # At this point, we are sure that this calendar is ours. So we cut the line by the separator of our calendar
         name, action, year, month, day = call.data.split(calendar_1_callback.sep)
-        # Processing the calendar. Get either the date or None if the buttons are of a different type
         date = calendar.calendar_query_handler(
             bot=bot, call=call, name=name, action=action, year=year, month=month, day=day
         )
@@ -24,7 +25,6 @@ def callback_inline(call: types.CallbackQuery):
                 chat_id=call.from_user.id,
                 text=f"Has elegido {date.strftime('%d-%m-%Y')}",
             )
-            # data_holder.insert(1, date.strftime('%Y-%m-%d'))
             tf.temp_data_writer(str(call.from_user.id), date.strftime('%Y-%m-%d'), DATA_DIVIDER)
             bot.send_message(call.from_user.id, Sol_seg)
             bot.send_message(
@@ -33,10 +33,9 @@ def callback_inline(call: types.CallbackQuery):
                 reply_markup=calendar.create_calendar(
                     name=calendar_2_callback.prefix,
                     year=now.year,
-                    month=now.month,  # Specify the NAME of your calendar
+                    month=now.month,
                 ),
             )
-            # print(f"{calendar_1_callback}: Day: {date.strftime('%d.%m.%Y')}")
         elif action == "CANCEL":
             # data_holder.clear()
             tf.temp_file_finish(str(call.from_user.id))
@@ -45,7 +44,6 @@ def callback_inline(call: types.CallbackQuery):
                 text="Proceso Cancelado",
                 reply_markup=keyboard1
             )
-            # print(f"{calendar_1_callback}: Cancellation")
     except Exception as err:
         exception_handler(str(err), callback_inline.__name__, call.from_user.id)
 
@@ -54,9 +52,7 @@ def callback_inline(call: types.CallbackQuery):
 def callback_inline(call: types.CallbackQuery):
     try:
         bot.send_chat_action(call.from_user.id, "typing")
-        # At this point, we are sure that this calendar is ours. So we cut the line by the separator of our calendar
         name, action, year, month, day = call.data.split(calendar_2_callback.sep)
-        # Processing the calendar. Get either the date or None if the buttons are of a different type
         date = calendar.calendar_query_handler(
             bot=bot, call=call, name=name, action=action, year=year, month=month, day=day
         )
@@ -66,10 +62,7 @@ def callback_inline(call: types.CallbackQuery):
                 chat_id=call.from_user.id,
                 text=f"Has elegido {date.strftime('%d-%m-%Y')}",
             )
-            # data_holder.insert(2, date.strftime('%Y-%m-%d'))
             tf.temp_data_writer(str(call.from_user.id), date.strftime('%Y-%m-%d'), DATA_DIVIDER)
-            # print(f"{calendar_1_callback}: Day: {date.strftime('%d.%m.%Y')}")
-            # print(data_holder[0] + ',' + data_holder[1] + ',' + data_holder[2])
             confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
             b_si = types.InlineKeyboardButton("Si!", callback_data="si_f")
             b_no = types.InlineKeyboardButton("No :(", callback_data="no_f")
@@ -77,28 +70,12 @@ def callback_inline(call: types.CallbackQuery):
             confirmar_markup.add(b_si, b_no, b_cancel)
             bot.send_message(call.from_user.id, Sol_ver, reply_markup=confirmar_markup)
         elif action == "CANCEL":
-            # data_holder.clear()
             tf.temp_file_finish(str(call.from_user.id))
             bot.send_message(
                 chat_id=call.from_user.id,
                 text="Proceso Cancelado",
                 reply_markup=keyboard1
             )
-            # print(f"{calendar_1_callback}: Cancellation")
-
-        # d1_y = data_holder[1][0:4]
-        # d1_m = data_holder[1][5:7]
-        # d1_d = data_holder[1][8:10]
-        # d2_y = data_holder[2][0:4]
-        # d2_m = data_holder[2][5:7]
-        # d2_d = data_holder[2][8:10]
-        #
-        # print(d1_y)
-        # print(d1_m)
-        # print(d1_d)
-        # print(d2_y)
-        # print(d2_m)
-        # print(d2_d)
     except Exception as err:
         exception_handler(str(err), callback_inline.__name__, call.from_user.id)
 
@@ -253,7 +230,6 @@ def cancelar_sol(call: types.CallbackQuery):
                      + spc_data + "';"
             cursor8.execute(query7)
             cursor8.commit()
-            # print(row8)
             cursor8.close()
             conn8.close()
             bot.send_chat_action(call.from_user.id, 'choose_sticker')
@@ -301,7 +277,6 @@ def admin_sol_options(call: types.CallbackQuery):
                     "FORMAT(Fecha_inicio,'dd/MM/yyyy') as Fecha_inicio , FORMAT(Fecha_fin,'dd/MM/yyyy') as " \
                     "Fecha_fin, Motivo, Status FROM [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] WHERE id_solicitud = '"\
                     + sol_id + "';"
-        # print(query_sol)
         cursor_sol.execute(query_sol)
         data = cursor_sol.fetchone()
         work_in_progress_callback(call.message.id, usr_id)
@@ -318,12 +293,54 @@ def admin_sol_options(call: types.CallbackQuery):
                                  "Fecha de inicio Solicitada: " + str(data.Fecha_inicio) + "\n" +
                                  "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin) + "\n" +
                                  "Status: Pendiente de revisión general\n" + Sol_pending_query)
+                confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
+                b_si = types.InlineKeyboardButton("Si!", callback_data="si_spc:" + status + ";"
+                                                                       + str(data.id_solicitud))
+                b_no = types.InlineKeyboardButton("No, Solo quería revisar", callback_data="no_spc")
+                confirmar_markup.add(b_si, b_no)
+                bot.send_message(call.from_user.id, "¿Quieres Cancelarla?", reply_markup=confirmar_markup)
             case RequestStatus.STAT_APPROVED_RH:
-                bot.send_message(usr_id, Placeholder)
+                bot.send_chat_action(usr_id, "choose_sticker")
+                bot.send_sticker(usr_id, st.s_time_like)
+                bot.send_chat_action(usr_id, 'typing')
+                bot.send_message(usr_id, "Ls datos son:\n" +
+                                 "ID: " + str(data.id_solicitud) + "\n" +
+                                 "Fecha de solicitud: " + str(data.Fecha_solicitud) + "\n" +
+                                 "Fecha de inicio Solicitada: " + str(data.Fecha_inicio) + "\n" +
+                                 "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin) + "\n" +
+                                 "Status: Aprovada por RH\n" + Sol_pending_query)
+                confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
+                b_si = types.InlineKeyboardButton("Si!", callback_data="si_spc:" + status + ";"
+                                                                       + str(data.id_solicitud))
+                b_no = types.InlineKeyboardButton("No, Solo quería revisar", callback_data="no_spc")
+                confirmar_markup.add(b_si, b_no)
+                bot.send_message(call.from_user.id, "¿Quieres Cancelarla?", reply_markup=confirmar_markup)
             case RequestStatus.STAT_APPROVED_GEN:
-                bot.send_message(usr_id, Placeholder)
+                bot.send_chat_action(usr_id, "choose_sticker")
+                bot.send_sticker(usr_id, st.s_cheer_cup)
+                bot.send_chat_action(usr_id, 'typing')
+                bot.send_message(usr_id, "Ls datos son:\n" +
+                                 "ID: " + str(data.id_solicitud) + "\n" +
+                                 "Fecha de solicitud: " + str(data.Fecha_solicitud) + "\n" +
+                                 "Fecha de inicio Solicitada: " + str(data.Fecha_inicio) + "\n" +
+                                 "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin) + "\n" +
+                                 "Status: Aprovada\n" + Sol_pending_query)
             case RequestStatus.STAT_APPROVED_MAN:
-                bot.send_message(usr_id, Placeholder)
+                bot.send_chat_action(usr_id, "choose_sticker")
+                bot.send_sticker(usr_id, st.s_time_like)
+                bot.send_chat_action(usr_id, 'typing')
+                bot.send_message(usr_id, "Ls datos son:\n" +
+                                 "ID: " + str(data.id_solicitud) + "\n" +
+                                 "Fecha de solicitud: " + str(data.Fecha_solicitud) + "\n" +
+                                 "Fecha de inicio Solicitada: " + str(data.Fecha_inicio) + "\n" +
+                                 "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin) + "\n" +
+                                 "Status: Aprovada por supervisor\n" + Sol_pending_query)
+                confirmar_markup = types.InlineKeyboardMarkup(row_width=2)
+                b_si = types.InlineKeyboardButton("Si!", callback_data="si_spc:" + status + ";"
+                                                                       + str(data.id_solicitud))
+                b_no = types.InlineKeyboardButton("No, Solo quería revisar", callback_data="no_spc")
+                confirmar_markup.add(b_si, b_no)
+                bot.send_message(call.from_user.id, "¿Quieres Cancelarla?", reply_markup=confirmar_markup)
             case RequestStatus.STAT_APPROVED_GEN_CH:
                 bot.send_message(usr_id, Placeholder)
             case RequestStatus.STAT_APPROVED_MAN_CH:
@@ -331,19 +348,75 @@ def admin_sol_options(call: types.CallbackQuery):
             case RequestStatus.STAT_APPROVED_RH_CH:
                 bot.send_message(usr_id, Placeholder)
             case RequestStatus.STAT_REJ_GEN:
-                bot.send_message(usr_id, Placeholder)
+                bot.send_chat_action(usr_id, "choose_sticker")
+                bot.send_sticker(usr_id, st.s_confused_emoji)
+                bot.send_chat_action(usr_id, 'typing')
+                bot.send_message(usr_id, "Ls datos son:\n" +
+                                 "ID: " + str(data.id_solicitud) + "\n" +
+                                 "Fecha de solicitud: " + str(data.Fecha_solicitud) + "\n" +
+                                 "Fecha de inicio Solicitada: " + str(data.Fecha_inicio) + "\n" +
+                                 "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin) + "\n" +
+                                 "Status: Denegada\n")
             case RequestStatus.STAT_REJ_RH:
-                bot.send_message(usr_id, Placeholder)
+                bot.send_chat_action(usr_id, "choose_sticker")
+                bot.send_sticker(usr_id, st.s_confused_emoji)
+                bot.send_chat_action(usr_id, 'typing')
+                bot.send_message(usr_id, "Ls datos son:\n" +
+                                 "ID: " + str(data.id_solicitud) + "\n" +
+                                 "Fecha de solicitud: " + str(data.Fecha_solicitud) + "\n" +
+                                 "Fecha de inicio Solicitada: " + str(data.Fecha_inicio) + "\n" +
+                                 "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin) + "\n" +
+                                 "Status: Denegada por RH\n")
             case RequestStatus.STAT_REJ_MAN:
-                bot.send_message(usr_id, Placeholder)
+                bot.send_chat_action(usr_id, "choose_sticker")
+                bot.send_sticker(usr_id, st.s_confused_emoji)
+                bot.send_chat_action(usr_id, 'typing')
+                bot.send_message(usr_id, "Ls datos son:\n" +
+                                 "ID: " + str(data.id_solicitud) + "\n" +
+                                 "Fecha de solicitud: " + str(data.Fecha_solicitud) + "\n" +
+                                 "Fecha de inicio Solicitada: " + str(data.Fecha_inicio) + "\n" +
+                                 "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin) + "\n" +
+                                 "Status: Denegada por Supervisor\n" )
             case RequestStatus.STAT_CANCELED_BF_A:
-                bot.send_message(usr_id, Placeholder)
+                bot.send_chat_action(usr_id, "choose_sticker")
+                bot.send_sticker(usr_id, st.s_confused_emoji)
+                bot.send_chat_action(usr_id, 'typing')
+                bot.send_message(usr_id, "Ls datos son:\n" +
+                                 "ID: " + str(data.id_solicitud) + "\n" +
+                                 "Fecha de solicitud: " + str(data.Fecha_solicitud) + "\n" +
+                                 "Fecha de inicio Solicitada: " + str(data.Fecha_inicio) + "\n" +
+                                 "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin) + "\n" +
+                                 "Status: Cancelada antes de ser aprovada\n")
             case RequestStatus.STAT_CANCELED_AF_A_GEN:
-                bot.send_message(usr_id, Placeholder)
+                bot.send_chat_action(usr_id, "choose_sticker")
+                bot.send_sticker(usr_id, st.s_confused_emoji)
+                bot.send_chat_action(usr_id, 'typing')
+                bot.send_message(usr_id, "Ls datos son:\n" +
+                                 "ID: " + str(data.id_solicitud) + "\n" +
+                                 "Fecha de solicitud: " + str(data.Fecha_solicitud) + "\n" +
+                                 "Fecha de inicio Solicitada: " + str(data.Fecha_inicio) + "\n" +
+                                 "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin) + "\n" +
+                                 "Status: Cancelada después de ser aprovada\n")
             case RequestStatus.STAT_CANCELED_AF_A_RH:
-                bot.send_message(usr_id, Placeholder)
+                bot.send_chat_action(usr_id, "choose_sticker")
+                bot.send_sticker(usr_id, st.s_confused_emoji)
+                bot.send_chat_action(usr_id, 'typing')
+                bot.send_message(usr_id, "Ls datos son:\n" +
+                                 "ID: " + str(data.id_solicitud) + "\n" +
+                                 "Fecha de solicitud: " + str(data.Fecha_solicitud) + "\n" +
+                                 "Fecha de inicio Solicitada: " + str(data.Fecha_inicio) + "\n" +
+                                 "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin) + "\n" +
+                                 "Status: Cancelada después de ser aprovada por RH\n")
             case RequestStatus.STAT_CANCELED_AF_A_MAN:
-                bot.send_message(usr_id, Placeholder)
+                bot.send_chat_action(usr_id, "choose_sticker")
+                bot.send_sticker(usr_id, st.s_confused_emoji)
+                bot.send_chat_action(usr_id, 'typing')
+                bot.send_message(usr_id, "Ls datos son:\n" +
+                                 "ID: " + str(data.id_solicitud) + "\n" +
+                                 "Fecha de solicitud: " + str(data.Fecha_solicitud) + "\n" +
+                                 "Fecha de inicio Solicitada: " + str(data.Fecha_inicio) + "\n" +
+                                 "Fechá de reincorporacón Solicitada: " + str(data.Fecha_fin) + "\n" +
+                                 "Status: Cancelada después de ser aprovada por el supervisor\n" )
             case _:
                 bot.send_message(usr_id, Placeholder)
     except Exception as err:
@@ -353,7 +426,6 @@ def admin_sol_options(call: types.CallbackQuery):
 @bot.callback_query_handler(func=lambda call: call.data.startswith("Res_sol:"))
 def res_sol_options(call: types.CallbackQuery):
     try:
-        # work_in_progress_callback(call.message.id, call.from_user.id)
         bot.delete_message(call.from_user.id, call.message.id)
         call_data_raw = str(call.data)
         call_data_raw = call_data_raw.replace("Res_sol:", "")
@@ -372,7 +444,6 @@ def res_sol_options(call: types.CallbackQuery):
                     "Fecha_fin, Motivo, Status FROM [GLSYS_WatchDog].dbo.[GLSYS_Vacaciones_tl] WHERE id_solicitud = '" \
                     + sol_id + "';"
         print(query_sol)
-        # print(query_sol)
         cursor_sol.execute(query_sol)
         data = cursor_sol.fetchone()
         usr_id = call.from_user.id
@@ -579,13 +650,14 @@ def id_emp_found(call: types.CallbackQuery):
         bot.send_message(call.from_user.id, Sol_inicio, reply_markup=markup)
         tf.temp_data_setup(data, call.from_user.id)
         now = datetime.datetime.now()  # Get the current date
+        register_temp_id(str(call.from_user.id), str(data))
         bot.send_message(
             call.from_user.id,
             "Elige una Fecha",
             reply_markup=calendar.create_calendar(
                 name=calendar_1_callback.prefix,
                 year=now.year,
-                month=now.month,  # Specify the NAME of your calendar
+                month=now.month,
             ),
         )
     except Exception as err:
@@ -629,9 +701,6 @@ def send_message_without_photo(call: types.CallbackQuery):
 def get_photo_message(call: types.CallbackQuery):
     try:
         bot.delete_message(call.from_user.id, call.message.id)
-        #data = str(call.data)
-        #data.replace("msg_p_photo:", "")
-        #tf.temp_file_message(str(call.from_user.id), data)
         msg = bot.send_message(call.from_user.id, An_get_ph)
         bot.register_next_step_handler(msg, get_photo_id)
     except Exception as err:
